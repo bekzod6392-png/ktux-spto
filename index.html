@@ -644,7 +644,7 @@ function effRole(){if(S.isOwner)return S.pv||'admin';if(memberOk())return member
 function canActFor(uid){return S.isOwner||(!!S.me.id&&uid===S.me.id&&memberOk()&&memberMe().role==='elektromexanik');}
 function mk(){return S.yil+'-'+pad2(S.oy);}
 function selOf(uid){return (((S.sel[uid]||{}).m||{})[mk()])||[];}
-function busyBy(u,uid){const j=(S.members[uid]||{}).juft;return elekList().filter(k=>k!==uid&&selOf(k).indexOf(u)>=0&&!(j&&(S.members[k]||{}).juft===j));}
+function busyBy(u,uid){const j=smKey(uid);return elekList().filter(k=>k!==uid&&selOf(k).indexOf(u)>=0&&!(j&&smKey(k)&&smKey(k)!==j));}
 function status(it){const r=recMap()[it.pid];if(r)return 'done';return it.last&&new Date()>new Date(S.yil,it.oy-1,it.d2,23,59)?'late':'wait';}
 function pill(s){return s==='done'?`<span class="pill ok">Bajarildi</span>`:s==='late'?`<span class="pill late">Muddati o'tgan</span>`:`<span class="pill wait">Kutilmoqda</span>`;}
 function eqTypes(g){return Object.keys(S.eq).filter(k=>!g||S.eq[k].g===g).sort((a,b)=>String(S.eq[a].nom).localeCompare(String(S.eq[b].nom),'uz'));}
@@ -942,20 +942,24 @@ function sched(oy){const G=grafCfg(),k=S.yil+'-'+oy+'|'+G.start+'|'+G.len+'|'+G.
 function brgH(b,oy){const v=brgV(b),last=new Date(S.yil,oy,0).getDate();let w=0;for(let i=1;i<=last;i++){const k=new Date(S.yil,oy-1,i).getDay();if(k&&k<6)w++;}return brgD(v)*SMS*last+v.p*8*w;}
 const brgD=v=>smList().length>1?v.n/2:v.n;
 /* Reja kunlaridagi smena(lar) */
-function smW(it){const x=it.oy2===it.oy0&&hrsOf(it)?sched(it.oy).d[it.pid]:null;if(!x||smList().length<2)return '';const f=i=>whoOn(S.yil+'-'+pad2(it.oy)+'-'+pad2(i)),a=f(x[0]);for(let i=x[0];i<=x[1];i++)if(f(i)!==a)return 'ikkala smena';return (S.members[a]||{}).familiya||'';}
+function smW(it){const x=it.oy2===it.oy0&&hrsOf(it)?sched(it.oy).d[it.pid]:null;if(!x||smList().length<2||(S.members[S.win]||{}).sm==='5')return '';const f=i=>whoOn(S.yil+'-'+pad2(it.oy)+'-'+pad2(i)),a=f(x[0]);for(let i=x[0];i<=x[1];i++)if(f(i)!==a)return 'ikkala smena';return a?smDosh(a).map(k=>S.members[k].familiya).join(', '):'';}
 const dRng=(a,b,m)=>a===b?pad2(a)+'.'+pad2(m):pad2(a)+' – '+pad2(b)+'.'+pad2(m);
 function planR(it){if(it.oy2>it.oy0||!hrsOf(it))return rangeOf(it);const x=sched(it.oy).d[it.pid];return x?dRng(x[0],x[1],it.oy):rangeOf(it);}
 function factR(rc){return rc?(rc.bosh&&rc.bosh<rc.sana?fmtD(rc.bosh)+' – ':'')+fmtD(rc.sana):'';}
 function groupRows(uids,g,oy){return planItems().filter(it=>uids.indexOf(it.uId)>=0&&it.g===g&&it.oy===oy).sort(rotCmp(sched(oy).d));}
 const F5G={payvand:['сварочного оборудования','Payvandlash'],kran:['ГПМ','Kranlar'],boshqa:['станочного оборудования','Uskunalar'],tyk:['железнодорожных кранов',`Temir yo'l kranlari`]};
 const F5U={'1tys':['ЖДЦ-1','по цеху ЖДЦ-1','Начальник ЖДЦ-1',''],'2tys':['ЖДЦ-2','по цеху ЖДЦ-2','Начальник ЖДЦ-2',''],'3tys':['ЖДЦ-3','по цеху ЖДЦ-3','Начальник ЖДЦ-3',''],'4tys':['ЖДЦ-4','по цеху ЖДЦ-4','Начальник ЖДЦ-4',''],nqmk:['КНСМ','по КНСМ','Начальник КНСМ',''],vx:['Вагонная служба','по Вагонной службе','Начальник вагонной службы',''],ktux:['СПТО','по СПТО','',''],se:['СЭ','по СЭ','Начальник СЭ',''],scb:['СЦБ','по СЦБ','Начальник СЦБ',''],tyk:['СПТО','УПЖТ','','']};
-const F5S=[['gi','Главный инженер УПЖТ',''],['gm','Главный механик УПЖТ',''],['ns','Начальник СПТО',''],['e1','Электромеханик СПТО (1)',''],['e2','Электромеханик СПТО (2)','']].concat(Object.keys(F5U).filter(u=>F5U[u][2]).map(u=>[u,F5U[u][2],F5U[u][3]]));
+const F5S=[['gi','Главный инженер УПЖТ',''],['gm','Главный механик УПЖТ',''],['ns','Начальник СПТО','']].concat(Object.keys(F5U).filter(u=>F5U[u][2]).map(u=>[u,F5U[u][2],F5U[u][3]]));
+/* Hujjatdagi ism: imzolarda yozilgani, bo'lmasa Word imzosidagi, bo'lmasa familiya kirillchada va ismning bosh harfi */
+const KIR={"o'":'ў',"g'":'ғ',sh:'ш',ch:'ч',yo:'ё',yu:'ю',ya:'я',ye:'е',a:'а',b:'б',d:'д',e:'е',f:'ф',g:'г',h:'ҳ',i:'и',j:'ж',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',q:'қ',r:'р',s:'с',t:'т',u:'у',v:'в',x:'х',y:'й',z:'з',"'":'ъ'};
+function kir(t){t=String(t||'').trim().toLowerCase().replace(/[‘’ʻʼ`´]/g,"'").replace(/o'|g'|sh|ch|yo|yu|ya|ye|[a-z']/g,x=>KIR[x]||x).replace(/^е/,'э');return t.charAt(0).toUpperCase()+t.slice(1);}
+function f5Em(id){const im=S.hujjat.imzo||{},a=((im.f5||{}).em||{})[id],b=String((im.em||{})[id]||'').trim(),q=/^((?:\S{1,2}\.\s*)+)(\S+)$/.exec(b),m=S.members[id]||{};return a||(q?q[2]+' '+q[1].replace(/\s/g,''):b)||(kir(m.familiya)+(m.ism?' '+kir(m.ism).charAt(0)+'.':''));}
 function f5V(){const o={},x=(S.hujjat.imzo||{}).f5||{};F5S.forEach(k=>{o[k[0]]=x[k[0]]!=null?x[k[0]]:k[2];});return o;}
 function xF5(g){
-  const w=S.win,v=f5V(),rm=recMap(),y=S.yil,m=S.oy,pm=mk(),kod=Object.assign({},KOD0,hjIm().kod),D=sched(m).d,past=todayS().slice(0,7)>pm;
+  const w=S.win,v=f5V(),em=smDosh(w).map(f5Em),rm=recMap(),y=S.yil,m=S.oy,pm=mk(),kod=Object.assign({},KOD0,hjIm().kod),D=sched(m).d,past=todayS().slice(0,7)>pm;
   const L=selOf(w).map(u=>{const rs=groupRows([u],g,m);if(!rs.length)return null;const U=F5U[u];
     const rows=rs.map(it=>{const rc=rm[it.pid],p=D[it.pid],pe=pm+'-'+pad2(p[1]),dn=rc&&rc.sana.slice(0,7)<=pm;return {nom:hjNom(it.nom,it.marka),inv:String(it.inv||''),h:hrsOf(it),vid:mulN(kod[it.tt]||'',it.n).replace('-','/'),p,f:factD(rc,y,m),fh:dn?factH(rc,hrsOf(it)):0,kind:f5Kind(it.tt),st:dn?(rc.sana>pe?'mv':'ok'):'no',izoh:rc&&!dn&&it.last?'Вып. '+fmtD(rc.sana).slice(0,5):''};});
-    return {ceh:U[0],po:U[1],gr:F5G[g][0],y,m,gi:v.gi,sum:past||rs.some(it=>rm[it.pid]),rows,sig:[['Главный механик УПЖТ',v.gm]].concat(U[2]?[[U[2],v[u]]]:[],[['Начальник СПТО',v.ns],['Электромеханики СПТО',v.e1],['',v.e2]])};}).filter(Boolean);
+    return {ceh:U[0],po:U[1],gr:F5G[g][0],y,m,gi:v.gi,sum:past||rs.some(it=>rm[it.pid]),rows,sig:[['Главный механик УПЖТ',v.gm]].concat(U[2]?[[U[2],v[u]]]:[],[['Начальник СПТО',v.ns]],em.map((x,i)=>[i?'':em.length>1?'Электромеханики СПТО':'Электромеханик СПТО',x]))};}).filter(Boolean);
   if(!L.length)return;const name='Forma5_'+F5G[g][1].replace(/[^A-Za-z]+/g,'_')+'_'+MONTHS[m-1]+'_'+y+'.xlsx';
   saveF(name,f5Xlsx(L));
 }
@@ -964,7 +968,7 @@ function vRot(){
   let h=`<div class="card ctl">${selMonth()}</div>`;
   if(!elekList().length)return h+noElek();
   h+=winChips();const w=S.win,sel=selOf(w),can=canActFor(w);
-  h+=`<section class="card"><h2>${esc(mName(w))}</h2><p class="muted">${MONTHS[S.oy-1]} ${S.yil}. ${can?`STTB yillik ROT jadvalidan o'zingizga berilgan uchastkalarni belgilang.`:`Uchastkalarni shu elektromexanikning o'zi belgilaydi.`}</p>
+  h+=`<section class="card"><h2>${esc(mName(w))}</h2>${smDosh(w).length>1?`<p>Smenadoshi: <b>${esc(smDosh(w).slice(1).map(mName).join(', '))}</b></p>`:''}<p class="muted">${MONTHS[S.oy-1]} ${S.yil}. ${can?`STTB yillik ROT jadvalidan o'zingizga berilgan uchastkalarni belgilang.`:`Uchastkalarni shu elektromexanikning o'zi belgilaydi.`}</p>
   <div class="chips" style="margin-top:8px">${UO.map(u=>{const b=busyBy(u,w);return `<button type="button" class="chip" aria-pressed="${sel.indexOf(u)>=0}" data-act="uSel" data-u="${u}"${can?'':' disabled'}>${UCH[u]}${b.length?'<small>band</small>':''}</button>`;}).join('')}</div>`;
   const warn=sel.filter(u=>busyBy(u,w).length).map(u=>`${UCH[u]}: ${busyBy(u,w).map(mName).join(', ')} ham tanlagan`);
   if(warn.length)h+=`<div class="strip" style="margin-top:10px">${esc(warn.join('. '))}. Bir uskuna ikki jadvalda chiqmasligi uchun hamkasbingiz bilan kelishing.</div>`;
@@ -976,7 +980,7 @@ function vRot(){
   h+=`<h3 class="s">Ishchilar va ish hajmi</h3><div class="tw"><table class="tbl"><thead><tr><th>Uchastka</th><th class="num">Bir smenada</th><th class="num">Kerak, soat</th><th class="num">Bor, soat</th><th class="num">Bir vaqtda</th></tr></thead><tbody>${bl.map(b=>{const x=sc.b[b[0]],v=brgV(b),c=brgH(b,S.oy),bad=v.n&&(x.h>c||x.mx>brgD(v)+v.p);return `<tr><td>${bn(b)}${bad?`<br><span class="pill late">Ishchi yetmaydi</span>`:''}</td><td class="num">${v.n?brgD(v)+(v.p?' + '+v.p+' payv.':''):'<span class="muted">kiritilmagan</span>'}</td><td class="num">${x.h}</td><td class="num">${v.n?c:'-'}</td><td class="num">${x.mx}</td></tr>`;}).join('')}</tbody></table></div><p class="muted">Bir smenada: shu kuni ishlaydigan ishchilar, 12 soatdan, smenalar ish grafigi bo'yicha almashadi. Payvandchi: 8 soat, ish kunlari. «Bir vaqtda»: bir kunda ko'pi bilan nechta uskuna ta'mirda bo'ladi.${bl.some(b=>b[1][0]==='tyk')?' SR-720 soati jamiga kirmaydi.':''}</p>`;
   if(can&&S.brS)h+=`<div class="form"><div class="lbl">Ishchilar soni (ikkala smena birga)</div>${BRG.map(b=>`<div class="row2"><label class="fld" style="flex:1;min-width:130px"><span>${bn(b)}: ishchi</span><input id="bn${b[0]}" data-draft="bn${b[0]}" type="number" min="0" inputmode="numeric" value="${esc(D5['bn'+b[0]]||'')}"></label><label class="fld" style="flex:1;min-width:130px"><span>8 soatlik payvandchi</span><input id="bp${b[0]}" data-draft="bp${b[0]}" type="number" min="0" inputmode="numeric" value="${esc(D5['bp'+b[0]]||'')}"></label></div>`).join('')}<div class="row2"><button class="btn" data-act="brSs">Saqlash</button><button class="btn ghost" data-act="brSx">Bekor qilish</button></div></div>`;
   else if(can)h+=`<div style="margin-top:10px"><button class="btn ghost sm" data-act="brSo">Ishchilar sonini o'zgartirish</button></div>`;
-  if(can&&S.f5S)h+=`<div class="form"><div class="lbl">Imzolar</div><div class="row2">${F5S.map(k=>`<label class="fld" style="flex:1;min-width:200px"><span>${k[1]}</span><input id="f5${k[0]}" data-draft="f5${k[0]}" value="${esc(D5['f5'+k[0]]||'')}"></label>`).join('')}</div><div class="row2"><button class="btn" data-act="f5Ss">Saqlash</button><button class="btn ghost" data-act="f5Sx">Bekor qilish</button></div></div>`;
+  if(can&&S.f5S)h+=`<div class="form"><div class="lbl">Imzolar</div><div class="row2">${F5S.map(k=>`<label class="fld" style="flex:1;min-width:200px"><span>${k[1]}</span><input id="f5${k[0]}" data-draft="f5${k[0]}" value="${esc(D5['f5'+k[0]]||'')}"></label>`).join('')}${smDosh(w).map(k=>`<label class="fld" style="flex:1;min-width:200px"><span>Электромеханик СПТО: ${esc(mName(k))}</span><input id="f5em_${esc(k)}" data-draft="f5em_${esc(k)}" value="${esc(D5['f5em_'+k]||'')}"></label>`).join('')}</div><div class="row2"><button class="btn" data-act="f5Ss">Saqlash</button><button class="btn ghost" data-act="f5Sx">Bekor qilish</button></div></div>`;
   else if(can)h+=`<div style="margin-top:10px"><button class="btn ghost sm" data-act="f5So">Imzolarni o'zgartirish</button></div>`;
   h+=`</section>`;
   GR.forEach(g=>{const rows=groupRows(sel,g[0],S.oy),dn=rows.filter(it=>rm[it.pid]).length;
@@ -1096,8 +1100,16 @@ function vHome(){
 
 /* ---------- Ish grafigi: smena almashinuvi ---------- */
 const WD=['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
-/* Navbatda faqat juftligi (juft) borlar almashadi; juftlik tuzilmagan bo'lsa, hamma elektromexanik */
-function smList(){const l=elekList(),j=l.filter(k=>S.members[k].juft);return j.length>1?j:l;}
+/* members.sm: '1' yoki '2' = navbatdagi smena (bir smenadagilar birga ishlaydi), '5' = 5/2, 8 soat, navbatsiz.
+   Eski yozuvda sm yo'q, juft bor: har biri alohida smena. grafik.order da har smenadan bitta vakil turadi. */
+const SMN={'1':'1-smena','2':'2-smena','5':'5/2, 8 soat'};
+function smKey(id){const m=S.members[id]||{};return m.sm==='5'?'':m.sm||(m.juft?'j'+id:'');}
+function smDosh(id){const k=smKey(id);return [id].concat(k?elekList().filter(x=>x!==id&&smKey(x)===k):[]);}
+const smNm=id=>smDosh(id).map(mName).join(' va ');
+const kunlik=()=>elekList().filter(k=>S.members[k].sm==='5');
+const ishK=ds=>{const p=ds.split('-'),w=new Date(+p[0],+p[1]-1,+p[2]).getDay();return w>0&&w<6;};
+const bugunS=(t,on)=>`<p>Bugun (${fmtD(t)}) smenada: <b>${on?esc(smNm(on)):'-'}</b>${kunlik().length&&ishK(t)?`<br>8 soatlik: <b>${kunlik().map(k=>esc(mName(k))).join(', ')}</b>`:''}</p>`;
+function smList(){const l=elekList().filter(k=>S.members[k].sm!=='5'),o={};((S.graf||{}).order||[]).concat(l).forEach(k=>{if(l.indexOf(k)<0)return;const g=smKey(k);if(g&&!o[g])o[g]=k;});const j=Object.keys(o).map(g=>o[g]);return j.length>1?j:l;}
 function grafCfg(){const c=S.graf||{},l=smList();let o=(c.order||[]).filter(k=>l.indexOf(k)>=0);l.forEach(k=>{if(o.indexOf(k)<0)o.push(k);});
   return {start:c.start||'2026-12-22',len:Math.max(1,Math.min(14,+c.len||2)),order:o};}
 function dnum(s){const p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])/864e5;}
@@ -1106,11 +1118,11 @@ function vGraf(){
   const l=elekList();if(!l.length)return noElek();
   const t=todayS(),g=grafCfg(),ym=S.gM||t.slice(0,7),p=ym.split('-'),y=+p[0],m=+p[1],nd=new Date(y,m,0).getDate();
   const on=whoOn(t);
-  let h=`<section class="card"><h2>Ish grafigi</h2><p>Bugun (${fmtD(t)}) smenada: <b>${on?esc(mName(on)):'-'}</b></p><p class="muted">Smena ${g.len} kundan almashadi. Birinchi smena ${fmtD(g.start)} dan boshlanadi: ${esc(mName(g.order[0]))}.</p></section>`;
+  let h=`<section class="card"><h2>Ish grafigi</h2>${bugunS(t,on)}<p class="muted">Smena ${g.len} kundan almashadi. Birinchi smena ${fmtD(g.start)} dan boshlanadi: ${g.order[0]?esc(smNm(g.order[0])):'-'}.${kunlik().length?` ${kunlik().map(k=>esc(mName(k))).join(', ')}: 5/2 grafik, 8 soat, shanba va yakshanba dam.`:''}</p></section>`;
   h+=`<div class="card ctl"><label class="fld"><span>Oy</span><input id="gM" type="month" data-chg="gm" value="${esc(ym)}"></label></div>`;
-  if(S.isAdmin)h+=`<section class="card"><h2>Grafikni sozlash</h2><div class="row2"><label class="fld"><span>Boshlanish sanasi</span><input id="gSt" type="date" data-chg="gst" value="${esc(g.start)}"></label><label class="fld"><span>Smena davomiyligi (kun)</span><input id="gLen" type="number" min="1" max="14" data-chg="glen" value="${g.len}"></label><label class="fld"><span>Birinchi smena</span><select id="gFirst" data-chg="gfirst">${g.order.map(k=>`<option value="${esc(k)}"${g.order[0]===k?' selected':''}>${esc(mName(k))}</option>`).join('')}</select></label></div></section>`;
-  let rows='';for(let d=1;d<=nd;d++){const ds=y+'-'+pad2(m)+'-'+pad2(d),w=whoOn(ds),me=w===S.me.id,td=ds===t;
-    rows+=`<tr${td?' style="font-weight:700;background:var(--soft,rgba(128,128,128,.12))"':''}><td class="nw">${fmtD(ds)}</td><td>${WD[new Date(y,m-1,d).getDay()]}</td><td>${esc(mName(w))}${me?' <span class="pill ok">siz</span>':''}${td?' <span class="pill wait">bugun</span>':''}</td></tr>`;}
+  if(S.isAdmin)h+=`<section class="card"><h2>Grafikni sozlash</h2><div class="row2"><label class="fld"><span>Boshlanish sanasi</span><input id="gSt" type="date" data-chg="gst" value="${esc(g.start)}"></label><label class="fld"><span>Smena davomiyligi (kun)</span><input id="gLen" type="number" min="1" max="14" data-chg="glen" value="${g.len}"></label><label class="fld"><span>Birinchi smena</span><select id="gFirst" data-chg="gfirst">${g.order.map(k=>`<option value="${esc(k)}"${g.order[0]===k?' selected':''}>${esc(smNm(k))}</option>`).join('')}</select></label></div></section>`;
+  let rows='';for(let d=1;d<=nd;d++){const ds=y+'-'+pad2(m)+'-'+pad2(d),w=whoOn(ds),d8=ishK(ds)?kunlik():[],me=(w&&smDosh(w).indexOf(S.me.id)>=0)||d8.indexOf(S.me.id)>=0,td=ds===t;
+    rows+=`<tr${td?' style="font-weight:700;background:var(--soft,rgba(128,128,128,.12))"':''}><td class="nw">${fmtD(ds)}</td><td>${WD[new Date(y,m-1,d).getDay()]}</td><td>${w?esc(smNm(w)):'-'}${d8.length?`<br><span class="muted">${d8.map(k=>esc(mName(k))).join(', ')}, 8 soat</span>`:''}${me?' <span class="pill ok">siz</span>':''}${td?' <span class="pill wait">bugun</span>':''}</td></tr>`;}
   h+=`<section class="card"><h2>${MONTHS[m-1]} ${y}</h2><div class="tw"><table class="tbl"><thead><tr><th>Sana</th><th>Kun</th><th>Smenada</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
   return h;
 }
@@ -1124,8 +1136,8 @@ function vSmena(){
   const l=elekList();if(!l.length)return h+noElek();
   const us=[];l.forEach(k=>selOf(k).forEach(u=>{if(us.indexOf(u)<0)us.push(u);}));
   const on0=whoOn(todayS());
-  h+=`<section class="card"><h2>Smena: uchastkadagi ishlar</h2>${on0?`<p>Bugun smenada: <b>${esc(mName(on0))}</b></p>`:''}<p class="muted">${MONTHS[S.oy-1]} ${S.yil}. Bir uchastkada smena bilan ishlovchilar bir-birining ishini shu yerda ko'radi. Ta'mirlanganlikni har kim o'z oynasida («Ta'mir holati») belgilaydi.</p>
-  <div class="tw"><table class="tbl"><thead><tr><th>Elektromexanik</th><th>Uchastkalar</th></tr></thead><tbody>${l.map(k=>`<tr><td>${esc(mName(k))}</td><td>${selOf(k).map(u=>UCH[u]).join(', ')||'belgilanmagan'}</td></tr>`).join('')}</tbody></table></div></section>`;
+  h+=`<section class="card"><h2>Smena: uchastkadagi ishlar</h2>${bugunS(todayS(),on0)}<p class="muted">${MONTHS[S.oy-1]} ${S.yil}. Bir uchastkada smena bilan ishlovchilar bir-birining ishini shu yerda ko'radi. Ta'mirlanganlikni har kim o'z oynasida («Ta'mir holati») belgilaydi.</p>
+  <div class="tw"><table class="tbl"><thead><tr><th>Elektromexanik</th><th>Uchastkalar</th></tr></thead><tbody>${l.map(k=>`<tr><td>${esc(mName(k))}${SMN[S.members[k].sm]?`<br><span class="muted">${SMN[S.members[k].sm]}</span>`:''}</td><td>${selOf(k).map(u=>UCH[u]).join(', ')||'belgilanmagan'}</td></tr>`).join('')}</tbody></table></div></section>`;
   const rm=recMap(),rows=planItems().filter(it=>us.indexOf(it.uId)>=0&&it.oy===S.oy).sort(rotCmp(sched(S.oy).d));
   const todo=rows.filter(it=>!rm[it.pid]),done=rows.filter(it=>rm[it.pid]);
   const nm=it=>`${esc(it.nom)}<br><span class="inv">${esc(it.inv)} · ${UCH[it.uId]}</span>`;
@@ -1513,6 +1525,8 @@ async function approve(id,old,m){
     for(const c of Object.keys(conf)){const o={},src=conf[c].ok||{};let ch=c===id;Object.keys(src).forEach(k=>{const p=k.indexOf(old+':')===0;if(p)ch=true;o[p?id+k.slice(old.length):k]=src[k];});if(ch)await db.doc('conf/'+c).set({ok:o});}
     if((S.graf.order||[]).indexOf(old)>=0)await db.doc('config/grafik').set(Object.assign(clone(S.graf),{order:S.graf.order.map(k=>k===old?id:k)}));
     if(S.members[old].juft)m.juft=S.members[old].juft;
+    if(S.members[old].sm)m.sm=S.members[old].sm;
+    {const im=clone(S.hujjat.imzo||{});let ch=false;[im.em,(im.f5||{}).em].forEach(o=>{if(o&&o[old]!=null){if(o[id]==null)o[id]=o[old];delete o[old];ch=true;}});if(ch)await db.doc('hujjat/imzo').set(im);}
   }
   await db.doc('members/'+id).set(m);
   if(old){await db.doc('members/'+old).delete();for(const c of ['docs','sel','ykk','conf'])if(S[c][old])await db.doc(c+'/'+old).delete();}
@@ -1530,7 +1544,7 @@ function vSet(){
     <div class="row2"><button class="btn" data-act="rqOk" data-id="${esc(k)}">Tasdiqlash</button><button class="btn warn" data-act="rqNo" data-id="${esc(k)}">Rad etish</button></div></div>`;});
   h+=`</section><section class="card"><h2>Ko'rinishni sinash</h2><label class="fld"><span>Ilovani boshqa rol ko'zi bilan ko'rish</span><select id="pvSel" data-chg="pv"><option value="">O'z ko'rinishim</option>${Object.keys(PVN).map(x=>`<option value="${x}">${PVN[x]}</option>`).join('')}</select></label></section><section class="card"><h2>Xodimlar</h2><div class="tw"><table class="tbl"><thead><tr><th>Ism</th><th>Lavozim</th><th>Rol</th><th>Holat</th><th></th></tr></thead><tbody>`;
   Object.keys(S.members).sort((a,b)=>mName(a).localeCompare(mName(b),'uz')).forEach(k=>{const m=S.members[k];
-    h+=`<tr><td>${esc(m.familiya)} ${esc(m.ism)}${m.demo?` <span class="pill gray">hisobi ulanmagan</span>`:''}</td><td><input id="ml_${esc(k)}" data-chg="mLav" data-id="${esc(k)}" value="${esc(m.lavozim)}" style="min-width:150px"></td><td><select data-chg="mRol" data-id="${esc(k)}" id="mr_${esc(k)}">${Object.keys(ROLES).map(x=>`<option value="${x}"${m.role===x?' selected':''}>${ROLES[x]}</option>`).join('')}</select></td><td>${m.status==='ok'?`<span class="pill ok">Tasdiqlangan</span>`:`<span class="pill late">Rad etilgan</span>`}</td><td>${m.demo&&!S.members[S.me.id]?(S.confirm==='iam:'+k?`<button class="btn sm" data-act="iam" data-id="${esc(k)}">Ha, bu men</button> <button class="btn ghost sm" data-act="noConf">Yo'q</button> `:`<button class="btn sm" data-act="iamAsk" data-id="${esc(k)}">Bu men</button> `):''}${S.confirm==='mm:'+k?`<button class="btn warn sm" data-act="mDel" data-id="${esc(k)}">Ha, olib tashlash</button> <button class="btn ghost sm" data-act="noConf">Yo'q</button>`:`<button class="btn ghost sm" data-act="mAsk" data-id="${esc(k)}">Olib tashlash</button>`}</td></tr>`;});
+    h+=`<tr><td>${esc(m.familiya)} ${esc(m.ism)}${m.demo?` <span class="pill gray">hisobi ulanmagan</span>`:''}</td><td><input id="ml_${esc(k)}" data-chg="mLav" data-id="${esc(k)}" value="${esc(m.lavozim)}" style="min-width:150px"></td><td><select data-chg="mRol" data-id="${esc(k)}" id="mr_${esc(k)}">${Object.keys(ROLES).map(x=>`<option value="${x}"${m.role===x?' selected':''}>${ROLES[x]}</option>`).join('')}</select>${m.role==='elektromexanik'?`<select data-chg="mSm" data-id="${esc(k)}" id="ms_${esc(k)}" aria-label="Smena" style="margin-top:6px"><option value="">Smena belgilanmagan</option>${Object.keys(SMN).map(x=>`<option value="${x}"${m.sm===x?' selected':''}>${SMN[x]}</option>`).join('')}</select>`:''}</td><td>${m.status==='ok'?`<span class="pill ok">Tasdiqlangan</span>`:`<span class="pill late">Rad etilgan</span>`}</td><td>${m.demo&&!S.members[S.me.id]?(S.confirm==='iam:'+k?`<button class="btn sm" data-act="iam" data-id="${esc(k)}">Ha, bu men</button> <button class="btn ghost sm" data-act="noConf">Yo'q</button> `:`<button class="btn sm" data-act="iamAsk" data-id="${esc(k)}">Bu men</button> `):''}${S.confirm==='mm:'+k?`<button class="btn warn sm" data-act="mDel" data-id="${esc(k)}">Ha, olib tashlash</button> <button class="btn ghost sm" data-act="noConf">Yo'q</button>`:`<button class="btn ghost sm" data-act="mAsk" data-id="${esc(k)}">Olib tashlash</button>`}</td></tr>`;});
   h+=`</tbody></table></div></section>`;
   h+=`<section class="card"><h2>Kirish huquqi</h2><p>Quyidagilarni «Share» orqali <b>Редактор</b> darajasida taklif qiling. Ular ilovani ochib, ism va lavozimini yozadi, siz shu yerda tasdiqlaysiz.</p><p><b>Elektromexanik:</b> hamma jadvallarni yuklaydi va tahrirlaydi, elektromantyor va chilangar kiritganini tasdiqlaydi.</p><p><b>Muhandis-mexanik:</b> hamma oynani ko'radi, QTK va TTK o'tkazilganini tasdiqlaydi.</p><p><b>Elektromantyor va chilangar:</b> ehtiyot qism va TMB kiritadi.</p><p><b>Boshqa hamkasblar:</b> <b>Наблюдатель</b> (faqat ko'rish) darajasida taklif qiling. Ular Ehtiyot qismlar va QTK, TTK ko'riklarini ko'radi, ro'yxatdan o'tishi shart emas.</p><p class="muted">Редактор darajasini faqat ishonchli xodimga bering: u Claude'da sahifaning o'zini (kodini) ham tahrirlay oladi.</p></section>`;
   return h;
@@ -1610,7 +1624,7 @@ function saveXlsx(wb,name){
   saveF(name,data);
 }
 function xRot(){
-  const rmX=recMap(),w=S.win,sel=selOf(w),rows=[[`OYLIK ROT JADVALI: ${MONTHS[S.oy-1].toUpperCase()} ${S.yil}`],[`Elektromexanik: ${mName(w)}`],[`Uchastkalar: ${sel.map(u=>UCH[u]).join(', ')}`],[]];
+  const rmX=recMap(),w=S.win,sel=selOf(w),rows=[[`OYLIK ROT JADVALI: ${MONTHS[S.oy-1].toUpperCase()} ${S.yil}`],[`${smDosh(w).length>1?'Elektromexaniklar':'Elektromexanik'}: ${smDosh(w).map(mName).join(', ')}`],[`Uchastkalar: ${sel.map(u=>UCH[u]).join(', ')}`],[]];
   GR.forEach(g=>{rows.push([g[1].toUpperCase()]);rows.push(['№','Uskuna nomi','Inventar raqami','Uchastka',`Ta'mir turi`,'Reja kunlari','Smena','Ajratilgan soat','Bajarildi']);
     const rs=groupRows(sel,g[0],S.oy);if(!rs.length)rows.push(['',`Bu oyda rejalashtirilmagan`]);
     rs.forEach((it,i)=>rows.push([i+1,hjNom(it.nom,it.marka),it.inv,UCH[it.uId],ttN(it),planR(it),smW(it),hrsOf(it)||'',factR(rmX[it.pid])]));rows.push([]);});
@@ -1758,9 +1772,9 @@ function act(a,d){
     case 'brSx':S.brS=false;break;
     case 'brSs':{if(!canActFor(S.win))return;const o={},g=k=>Math.max(0,Math.min(99,Math.floor(+S.draft[k]||0)));BRG.forEach(b=>{o[b[0]]={n:g('bn'+b[0]),p:g('bp'+b[0])};});S.brS=false;saveH('imzo',x=>{x.brg=o;},'Saqlandi.');return;}
     case 'xF5':xF5(d.g);return;
-    case 'f5So':{const v=f5V();F5S.forEach(k=>{S.draft['f5'+k[0]]=v[k[0]];});S.f5S=true;break;}
+    case 'f5So':{const v=f5V();F5S.forEach(k=>{S.draft['f5'+k[0]]=v[k[0]];});smDosh(S.win).forEach(k=>{S.draft['f5em_'+k]=f5Em(k);});S.f5S=true;break;}
     case 'f5Sx':S.f5S=false;break;
-    case 'f5Ss':{if(!canActFor(S.win))return;S.f5S=false;const o={};F5S.forEach(k=>{o[k[0]]=String(S.draft['f5'+k[0]]||'').trim();});saveH('imzo',x=>{x.f5=o;},'Saqlandi.');return;}
+    case 'f5Ss':{if(!canActFor(S.win))return;S.f5S=false;const o={};F5S.forEach(k=>{o[k[0]]=String(S.draft['f5'+k[0]]||'').trim();});const e={};smDosh(S.win).forEach(k=>{e[k]=String(S.draft['f5em_'+k]||'').trim();});saveH('imzo',x=>{o.em=Object.assign({},(x.f5||{}).em,e);x.f5=o;},'Saqlandi.');return;}
     case 'xRot':if(needX())xRot();return;
     case 'xTmb':if(needX())xTmb();return;
     case 'mk':S.markPid=d.pid;S.draft.mkDate=todayS();S.draft.mkB='';S.draft.mkNos='';S.draft.mkIsh='';S.draft.mkTur='chiqdi';render();{const f=$('mkDate');if(f)f.closest('section').scrollIntoView({block:'center'});}return;
@@ -1931,6 +1945,7 @@ function chg(k,t){
       const nw={ish:hjIsh(n.mat),mat:n.mat,birlik:unitRu(n.birlik),soni:String(n.norma).replace('.',','),tr:''};saveH(hjId(),x=>{(x.eq||[]).forEach(e=>{if(e.id!==d.e)return;e.m=(e.m||[]).filter(m=>m.ish||m.mat||m.soni||m.tr);e.m.push(Object.assign({},nw));});});return;}
     case 'hj':{if(!canActFor(S.win))return;const v=t.value.trim(),i=+d.i,f=d.f;saveH(hjId(),x=>{(x.eq||[]).forEach(e=>{if(e.id!==d.e)return;if(i<0){e[f]=v;return;}if(!(e.m||[]).length)e.m=[{ish:'',mat:'',birlik:'',soni:'',tr:''}];const m=e.m[i];if(!m)return;m[f]=v;if(f==='mat'&&v&&!m.ish)m.ish=hjIsh(v);});});return;}
     case 'mLav':{const id=d.id,v=t.value.trim();saveDoc('members',id,x=>{x.lavozim=v;});return;}
+    case 'mSm':{const id=d.id,v=t.value;saveDoc('members',id,x=>{if(v)x.sm=v;else delete x.sm;},'Smena saqlandi.');return;}
     case 'mRol':{const id=d.id,v=t.value;saveDoc('members',id,x=>{x.role=v;if(x.status!=='ok')x.status='ok';});return;}
     case 'demo':{const on=t.checked;dbw(()=>db.doc('config/main').set({demo:on}));return;}
   }
