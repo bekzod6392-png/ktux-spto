@@ -18,7 +18,8 @@ Ko'tarma transport uskunalarining ta'miri va texnik ko'riklarini yuritish ilovas
 - Repozitoriyda faqat kod bor, ma'lumot yo'q.
 - GitHub Pages'da ma'lumot shu brauzerning o'zida saqlanadi: boshqa qurilma yoki hamkasb uni ko'rmaydi.
 - Sahifa pastidagi **«Nusxadan tiklash»** ma'lumot faylini yuklaydi, **«Nusxani yuklab olish»** zaxira nusxa beradi.
-- Bu ko'rinishda kirish huquqi tekshirilmaydi, sahifani ochgan kishi hamma oynani ko'radi. Telefonga kunlik xabar ham kelmaydi.
+- Umumiy baza (Google Apps Script) manzili kiritilgan bo'lsa, Telegram ichida ochilganda ma'lumot hamkasblar o'rtasida umumiy bo'ladi. Kirish Telegram imzosi va ilova egasi bergan rol bo'yicha tekshiriladi.
+- Oddiy brauzerda (umumiy bazasiz) kirish huquqi tekshirilmaydi, unda faqat shu brauzerga yuklangan ma'lumot ko'rinadi. Telefonga kunlik xabar ham kelmaydi.
 - Telegram ichida (Mini App) ochilganda ma'lumot Telegram'ning o'z xotirasida turadi. Excel va Word fayllar `fayl.html` orqali telefon brauzerida saqlanadi, fayl serverga yuborilmaydi.
 - `KTUX_malumotlar*.json` fayllarini bu yerga **yuklamang**: ularda xodimlarning shaxsiy ma'lumotlari bor.
 
