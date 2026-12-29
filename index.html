@@ -65,18 +65,16 @@ h1{font:700 20px/1.2 var(--f-head);margin:0;text-wrap:balance}
 .sub{margin:3px 0 0;font-size:14px}
 .back{flex:none;width:44px;height:44px;margin-left:-10px;display:grid;place-items:center;background:none;border:0;border-radius:50%;color:var(--head-ink);cursor:pointer}
 .homeg{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:900px){.homeg.two{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px}.homeg.two .wins{order:-1}}
-.wins{display:grid;gap:24px;align-content:start;min-width:0}
 .homeg>.card{border:0;padding:0}
 .tbl td:first-child:not(:only-child){min-width:96px}
 .homeg h2{padding-bottom:8px;border-bottom:2px solid var(--pri)}
-.win,.rowb{font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;display:flex;gap:14px;align-items:center;width:100%;min-height:60px;padding:10px 0}
-.win:hover b,.rowb:hover b{text-decoration:underline;text-underline-offset:3px}
-.win:active,.rowb:active{background:var(--soft)}
-.win b{display:block;font-weight:600;font-size:17px;line-height:1.3}
-.win small{display:block;color:var(--muted);font-size:14px}
+.rowb{font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;display:flex;gap:14px;align-items:center;width:100%;min-height:60px;padding:10px 0}
+.rowb:hover b{text-decoration:underline;text-underline-offset:3px}
+.rowb:active{background:var(--soft)}
+#mnB{position:relative}#mnB.dot::after{content:'';position:absolute;top:7px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--bad);border:2px solid var(--head)}
 .cnt{flex:none;background:var(--bad);color:var(--surface);font-weight:600;font-size:13px;border-radius:999px;min-width:24px;padding:2px 7px;text-align:center}
 .chev{flex:none;color:var(--muted);font-size:22px;line-height:1}
+.mni{scroll-margin-top:72px}
 .rowb{justify-content:space-between;min-height:52px}
 @keyframes fromleft{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
 .enter{animation:fromleft .18s ease-out}
@@ -562,7 +560,6 @@ const YKU=ACTU.concat(['2tys','nqmk','ktux','se','scb','tyk']);
 const ROLES={elektromexanik:'Elektromexanik',muhandis:`Muhandis-mexanik (YKK nazorati)`,ishchi:'Elektromantyor, chilangar'};
 const PVN=Object.assign({},ROLES,{kuzatuvchi:"Kuzatuvchi (faqat ko'rish)"});
 const TABN={esl:'Eslatmalar',yil:'Yillik ROT',rot:'Oylik ROT',holat:`Ta'mir holati`,hj:'Hisobotlar',ti:`Inventar raqami bo'yicha TMB`,tas:'Tasdiqlash',tmb:'TMB sarflash normasi',tmk:`TMB me'yorlarini yuklash`,ykk:`QTK va TTK ko'riklari`,eq:'Ehtiyot qismlar',shv:'Shaxsiy himoya vositalari',ish:`Ishchilar ro'yxati`,sin:'Bilimlar sinovi',smena:'Smena',graf:'Ish grafigi',set:'Sozlamalar'};
-const TABD={esl:'Muddati kelgan ishlar',yil:'STTB jadvali, yuklash va tahrirlash',rot:'Uchastkalarni tanlab, Excel olish',holat:'Bajarilgan va navbatdan tashqari ta\'mirlar',hj:'Nuqsonlar ro\'yxati va dalolatnoma, Word',ti:'GSM, mexanik va elektr qismi',tas:'Elektromantyor va chilangar kiritganlari',tmb:'Uskuna turlari va oylik ehtiyoj',tmk:'Excel yoki Word fayldan',ykk:'Kranlarning texnik ko\'riklari',eq:'Qismlar, joylashuvi va chizmalar',shv:'Sinov muddatlari',ish:'Tab raqami, ta\'til, tug\'ilgan kun',sin:'Sinov turlari, sanasi va topshirgani',smena:'Uchastkadagi umumiy ishlar',graf:'Kim qachon smenada',set:'Xodimlar va kirish huquqi'};
 const EL=['esl','yil','rot','holat','hj','ti','tas','tmb','tmk','ykk','eq','shv','ish','sin','smena','graf'];
 const TABS={admin:EL.concat(['set']),elektromexanik:EL,muhandis:['esl','ykk','yil','rot','holat','hj','ti','tmb','eq','shv','ish','sin','smena','graf'],ishchi:['eq','ti'],kuzatuvchi:['eq','ykk']};
 /* Bilimlar sinovi turlari: ishchi/<id>.sin[tur] = {o: oxirgi topshirgan sanasi, k: keyingi (reja) sanasi} */
@@ -1047,15 +1044,14 @@ const winN=rem=>{const l=TABS[effRole()]||[];return {esl:rem.length,tas:l.indexO
 function menuOpen(){const r=effRole(),m=$('menu');if(!r||m.open)return;const l=TABS[r],n=winN(l.indexOf('esl')>=0?remItems():[]);
   const it=(t,x)=>`<button type="button" class="mni" data-act="mnGo" data-v="${t}"${S.tab===t?' aria-current="page"':''}><span>${x}</span>${n[t]?`<span class="cnt">${n[t]}</span>`:''}</button>`;
   $('mnL').innerHTML=it('','Bosh oyna')+(l.indexOf('esl')>=0?it('esl',TABN.esl):'')+GRP.map(g=>{const x=g[1].filter(t=>l.indexOf(t)>=0);return x.length?`<h2>${g[0]}</h2>`+x.map(t=>it(t,TABN[t])).join(''):'';}).join('');
-  document.documentElement.style.overflow='hidden';m.showModal();const c=m.querySelector('[aria-current]');if(c){c.focus({preventScroll:true});c.scrollIntoView({block:'nearest'});}}
+  document.documentElement.style.overflow='hidden';m.showModal();m.scrollTop=$('mnL').scrollTop=0;const c=m.querySelector('[aria-current]');if(c){c.focus({preventScroll:true});c.scrollIntoView({block:'nearest'});}}
 $('menu').addEventListener('close',()=>{document.documentElement.style.overflow='';});
 $('menu').addEventListener('click',e=>{if(e.target===$('menu'))$('menu').close();});
+/* Bosh oynada faqat eslatmalar; qolgan oynalar chapdagi menyudan ochiladi */
 function vHome(){
-  const r=effRole(),list=TABS[r],has=x=>list.indexOf(x)>=0;let h='';
-  const rem=has('esl')?remItems():[],n=winN(rem);
-  if(has('esl'))h+=`<section class="card"><h2>Eslatmalar</h2>${rem.length?rem.slice(0,5).map(remRow).join(''):`<p class="muted">Hozircha bajarilishi kerak eslatma yo'q.</p>`}<div style="margin-top:12px"><button type="button" class="btn ghost sm" data-act="tab" data-v="esl">${rem.length>5?`Hammasi (${rem.length})`:'Eslatmalar oynasi'}</button></div></section>`;
-  const win=t=>`<button type="button" class="win" data-act="tab" data-v="${t}"><span class="grow"><b>${TABN[t]}</b><small>${TABD[t]}</small></span>${n[t]?`<span class="cnt">${n[t]}</span>`:''}<span class="chev" aria-hidden="true">›</span></button>`;
-  return `<div class="homeg${h?' two':''}">${h}<nav class="wins" aria-label="Oynalar">${GRP.map(g=>{const l=g[1].filter(has);return l.length?`<section><h2>${g[0]}</h2>${l.map(win).join('')}</section>`:'';}).join('')}</nav></div>`;
+  if(TABS[effRole()].indexOf('esl')<0)return `<div class="homeg"><section class="card"><h2>Oynalar</h2><p class="muted">Kerakli oynani chapdagi menyudan tanlang.</p><div style="margin-top:12px"><button type="button" class="btn" data-act="mnOpen">Menyuni ochish</button></div></section></div>`;
+  const rem=remItems();
+  return `<div class="homeg"><section class="card"><h2>Eslatmalar</h2>${rem.length?rem.slice(0,5).map(remRow).join(''):`<p class="muted">Hozircha bajarilishi kerak eslatma yo'q.</p>`}<div style="margin-top:12px"><button type="button" class="btn ghost sm" data-act="tab" data-v="esl">${rem.length>5?`Hammasi (${rem.length})`:'Eslatmalar oynasi'}</button></div></section></div>`;
 }
 
 /* ---------- Ish grafigi: smena almashinuvi ---------- */
@@ -1532,7 +1528,7 @@ function leave(){nmClr();S.nmOn=false;S.hjS=false;S.f5S=S.brS=false;S.confirm=nu
 function renderNav(){
   const r=effRole();if(S.tab==null)S.tab=hashTab();
   if(r&&S.tab&&TABS[r].indexOf(S.tab)<0)S.tab='';
-  const home=!S.tab;$('back').hidden=home;$('mnB').hidden=!r;$('top').classList.toggle('home',home);$('who').hidden=!home;
+  const home=!S.tab;$('back').hidden=home;$('mnB').hidden=!r;{const q=!!r&&winN([]).set>0;$('mnB').classList.toggle('dot',q);$('mnB').setAttribute('aria-label',q?`Oynalar menyusi, yangi so'rov bor`:'Oynalar menyusi');}$('top').classList.toggle('home',home);$('who').hidden=!home;
   $('ttl').textContent=home?`Ko'tarma transport uskunalari xizmati`:TABN[S.tab];
   if(r)syncHash();
 }
