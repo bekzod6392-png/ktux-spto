@@ -940,9 +940,9 @@ let scI=null,scK='',scV=null;
 function sched(oy){const G=grafCfg(),k=S.yil+'-'+oy+'|'+G.start+'|'+G.len+'|'+G.order.join();if(scI!==S.items||scK!==k){scI=S.items;scK=k;const all=planItems().filter(it=>it.oy===oy),last=new Date(S.yil,oy,0).getDate();scV={d:{},b:{}};const blk=[];if(G.order.length>1)for(let i=1;i<=last;i++)blk[i]=Math.floor(dayDiff(G.start,S.yil+'-'+pad2(oy)+'-'+pad2(i))/G.len);
   BRG.forEach(b=>{const l=all.filter(it=>b[1].indexOf(it.uId)>=0),x=schedMon(l,last,blk.length?blk:null),q=l.filter(it=>it.oy2===it.oy0);Object.assign(scV.d,x.d);scV.b[b[0]]={k:l.length,h:q.reduce((a,it)=>a+hrsOf(it),0),mx:Math.max.apply(null,x.ld)};});}return scV;}
 function brgH(b,oy){const v=brgV(b),last=new Date(S.yil,oy,0).getDate();let w=0;for(let i=1;i<=last;i++){const k=new Date(S.yil,oy-1,i).getDay();if(k&&k<6)w++;}return brgD(v)*SMS*last+v.p*8*w;}
-const brgD=v=>elekList().length>1?v.n/2:v.n;
+const brgD=v=>smList().length>1?v.n/2:v.n;
 /* Reja kunlaridagi smena(lar) */
-function smW(it){const x=it.oy2===it.oy0&&hrsOf(it)?sched(it.oy).d[it.pid]:null;if(!x||elekList().length<2)return '';const f=i=>whoOn(S.yil+'-'+pad2(it.oy)+'-'+pad2(i)),a=f(x[0]);for(let i=x[0];i<=x[1];i++)if(f(i)!==a)return 'ikkala smena';return (S.members[a]||{}).familiya||'';}
+function smW(it){const x=it.oy2===it.oy0&&hrsOf(it)?sched(it.oy).d[it.pid]:null;if(!x||smList().length<2)return '';const f=i=>whoOn(S.yil+'-'+pad2(it.oy)+'-'+pad2(i)),a=f(x[0]);for(let i=x[0];i<=x[1];i++)if(f(i)!==a)return 'ikkala smena';return (S.members[a]||{}).familiya||'';}
 const dRng=(a,b,m)=>a===b?pad2(a)+'.'+pad2(m):pad2(a)+' – '+pad2(b)+'.'+pad2(m);
 function planR(it){if(it.oy2>it.oy0||!hrsOf(it))return rangeOf(it);const x=sched(it.oy).d[it.pid];return x?dRng(x[0],x[1],it.oy):rangeOf(it);}
 function factR(rc){return rc?(rc.bosh&&rc.bosh<rc.sana?fmtD(rc.bosh)+' – ':'')+fmtD(rc.sana):'';}
@@ -1096,7 +1096,9 @@ function vHome(){
 
 /* ---------- Ish grafigi: smena almashinuvi ---------- */
 const WD=['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
-function grafCfg(){const c=S.graf||{},l=elekList();let o=(c.order||[]).filter(k=>l.indexOf(k)>=0);l.forEach(k=>{if(o.indexOf(k)<0)o.push(k);});
+/* Navbatda faqat juftligi (juft) borlar almashadi; juftlik tuzilmagan bo'lsa, hamma elektromexanik */
+function smList(){const l=elekList(),j=l.filter(k=>S.members[k].juft);return j.length>1?j:l;}
+function grafCfg(){const c=S.graf||{},l=smList();let o=(c.order||[]).filter(k=>l.indexOf(k)>=0);l.forEach(k=>{if(o.indexOf(k)<0)o.push(k);});
   return {start:c.start||'2026-12-22',len:Math.max(1,Math.min(14,+c.len||2)),order:o};}
 function dnum(s){const p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])/864e5;}
 function whoOn(day){const g=grafCfg();if(!g.order.length)return null;const n=Math.floor((dnum(day)-dnum(g.start))/g.len);return g.order[((n%g.order.length)+g.order.length)%g.order.length];}
@@ -1106,7 +1108,7 @@ function vGraf(){
   const on=whoOn(t);
   let h=`<section class="card"><h2>Ish grafigi</h2><p>Bugun (${fmtD(t)}) smenada: <b>${on?esc(mName(on)):'-'}</b></p><p class="muted">Smena ${g.len} kundan almashadi. Birinchi smena ${fmtD(g.start)} dan boshlanadi: ${esc(mName(g.order[0]))}.</p></section>`;
   h+=`<div class="card ctl"><label class="fld"><span>Oy</span><input id="gM" type="month" data-chg="gm" value="${esc(ym)}"></label></div>`;
-  if(S.isAdmin)h+=`<section class="card"><h2>Grafikni sozlash</h2><div class="row2"><label class="fld"><span>Boshlanish sanasi</span><input id="gSt" type="date" data-chg="gst" value="${esc(g.start)}"></label><label class="fld"><span>Smena davomiyligi (kun)</span><input id="gLen" type="number" min="1" max="14" data-chg="glen" value="${g.len}"></label><label class="fld"><span>Birinchi smena</span><select id="gFirst" data-chg="gfirst">${l.map(k=>`<option value="${esc(k)}"${g.order[0]===k?' selected':''}>${esc(mName(k))}</option>`).join('')}</select></label></div></section>`;
+  if(S.isAdmin)h+=`<section class="card"><h2>Grafikni sozlash</h2><div class="row2"><label class="fld"><span>Boshlanish sanasi</span><input id="gSt" type="date" data-chg="gst" value="${esc(g.start)}"></label><label class="fld"><span>Smena davomiyligi (kun)</span><input id="gLen" type="number" min="1" max="14" data-chg="glen" value="${g.len}"></label><label class="fld"><span>Birinchi smena</span><select id="gFirst" data-chg="gfirst">${g.order.map(k=>`<option value="${esc(k)}"${g.order[0]===k?' selected':''}>${esc(mName(k))}</option>`).join('')}</select></label></div></section>`;
   let rows='';for(let d=1;d<=nd;d++){const ds=y+'-'+pad2(m)+'-'+pad2(d),w=whoOn(ds),me=w===S.me.id,td=ds===t;
     rows+=`<tr${td?' style="font-weight:700;background:var(--soft,rgba(128,128,128,.12))"':''}><td class="nw">${fmtD(ds)}</td><td>${WD[new Date(y,m-1,d).getDay()]}</td><td>${esc(mName(w))}${me?' <span class="pill ok">siz</span>':''}${td?' <span class="pill wait">bugun</span>':''}</td></tr>`;}
   h+=`<section class="card"><h2>${MONTHS[m-1]} ${y}</h2><div class="tw"><table class="tbl"><thead><tr><th>Sana</th><th>Kun</th><th>Smenada</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
