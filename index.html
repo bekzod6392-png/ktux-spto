@@ -351,15 +351,28 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   }
   if(SH)document.addEventListener('DOMContentLoaded',()=>{
     const f=document.createElement('footer');f.className='wrap';f.id='lokal';f.style.cssText='padding-top:8px;padding-bottom:32px';
-    f.innerHTML=`<section class="card"><h2>Umumiy baza</h2><p class="muted" id="shH" role="status">Ulanmoqda…</p><div class="row2" style="margin-top:10px"><button type="button" class="btn ghost" id="shY">Yangilash</button><button type="button" class="btn ghost" id="lkOut" hidden>Nusxani yuklab olish</button></div><div id="shS" hidden><p style="margin:14px 0 8px">Umumiy baza hali bo'sh. Ma'lumotni bir marta yuklang, keyin uni hamma hamkasblar ko'radi.</p><div class="row2"><button type="button" class="btn" id="shT">Shu telefondagi ma'lumotni yuklash</button><button type="button" class="btn ghost" id="lkIn">Fayldan yuklash</button><input type="file" id="lkF" accept=".json,application/json" hidden></div></div><p id="lkM" role="status"></p></section>`;
+    f.innerHTML=`<section class="card"><h2>Umumiy baza</h2><p class="muted" id="shH" role="status">Ulanmoqda…</p><div class="row2" style="margin-top:10px"><button type="button" class="btn ghost" id="shY">Yangilash</button><button type="button" class="btn ghost" id="lkOut" hidden>Nusxani yuklab olish</button><button type="button" class="btn ghost" id="shC" hidden>Chizmalarni fayldan yuklash</button><input type="file" id="shCF" accept=".json,application/json" hidden></div><div id="shS" hidden><p style="margin:14px 0 8px">Umumiy baza hali bo'sh. Ma'lumotni bir marta yuklang, keyin uni hamma hamkasblar ko'radi.</p><div class="row2"><button type="button" class="btn" id="shT">Shu telefondagi ma'lumotni yuklash</button><button type="button" class="btn ghost" id="lkIn">Fayldan yuklash</button><input type="file" id="lkF" accept=".json,application/json" hidden></div></div><p id="lkM" role="status"></p></section>`;
     document.querySelector('main').after(f);const $=i=>document.getElementById(i);
     korsat=()=>{const n=M.out.length,v=vaqt?new Date(vaqt).toTimeString().slice(0,5):'';
       $('shH').textContent=(holat?holat+' ':v?`Ulangan. Oxirgi yangilanish: ${v}.`:'Ulanmoqda…')+(n?` Yuborilmagan o'zgarish: ${n} ta, internet kelganda o'zi yuboriladi.`:'');
-      const eg=M.rol==='egasi';$('lkOut').hidden=!eg;$('shS').hidden=!(eg&&vaqt&&!Object.keys(mem).some(k=>k.startsWith('plan/')));};
+      const eg=M.rol==='egasi';$('lkOut').hidden=!eg;$('shC').hidden=!(eg&&Object.keys(mem).some(k=>k.startsWith('plan/')));$('shS').hidden=!(eg&&vaqt&&!Object.keys(mem).some(k=>k.startsWith('plan/')));};
     const xt=e=>say2(e&&e.srv?XATO[e.srv]||'Bazaga yozib bo\'lmadi ('+e.srv+').':"Yuklab bo'lmadi. Internetni tekshirib, qayta bosing: yuklangani takrorlanmaydi.");
     const run=async g=>{$('shT').disabled=$('lkIn').disabled=true;try{let o;try{o=await g();if(!o.docs||!Object.keys(o.docs).some(k=>k.startsWith('plan/')))throw 0;}catch(e){say2("Bu yerda ROT ma'lumoti topilmadi. Fayldan yuklab ko'ring.");return;}await shSeed(o);}catch(e){xt(e);}finally{$('shT').disabled=$('lkIn').disabled=false;}};
     $('shY').onclick=()=>sync().catch(()=>{});$('shT').onclick=()=>run(eskiBaza);$('lkIn').onclick=()=>$('lkF').click();
     $('lkF').onchange=e=>{const x=e.target.files[0];e.target.value='';if(x)run(async()=>JSON.parse(await x.text()));};
+    $('shC').onclick=()=>$('shCF').click();
+    /* chizmalar: har fayl alohida yuboriladi, uzilsa qayta bosilganda yuklangani o'tkazib yuboriladi */
+    $('shCF').onchange=async e=>{
+      const x=e.target.files[0];e.target.value='';if(!x)return;$('shC').disabled=true;say2("Fayl o'qilmoqda…");
+      try{
+        let l;try{l=Object.entries(JSON.parse(await x.text()).files||{});if(!l.length)throw 0;}catch(z){say2("Bu faylda chizma topilmadi.");return;}
+        let bor={};try{bor=JSON.parse(localStorage.getItem('ktux_chz')||'{}');}catch(z){}
+        let i=0;for(const [k,v] of l){i++;if(bor[k])continue;say2(`Chizmalar yuklanmoqda: ${i}/${l.length}. Ilovani yopmang.`);
+          for(let n=0;;n++){try{await call({a:'fput',id:k,t:(v.match(/^data:([^;]+)/)||[])[1],b:v.slice(v.indexOf(',')+1)});break;}catch(z){if(n>1||(z&&z.srv&&z.srv!=='xato'))throw z;await new Promise(o=>setTimeout(o,2000));}}
+          const b=unb(v);await tx(['files'],t=>t.objectStore('files').put(b,k));if(!urls[k])urls[k]=URL.createObjectURL(b);bor[k]=1;try{localStorage.setItem('ktux_chz',JSON.stringify(bor));}catch(z){}}
+        fire('eqtypes');say2(`Tayyor: ${l.length} ta chizma sahifasi umumiy bazada.`);
+      }catch(z){xt(z);}finally{$('shC').disabled=false;}
+    };
     $('lkOut').onclick=()=>exportAll().then(()=>say2("Nusxa brauzerda ochiladi. Unda chizmalar rasmi yo'q."),()=>say2("Nusxa olib bo'lmadi."));
     korsat();open.then(korsat,()=>{holat="Telefon ma'lumot saqlashga ruxsat bermadi.";korsat();});
   });
@@ -2008,7 +2021,7 @@ function act(a,d){
       const p={nom:pn,soni:(S.draft.npSoni||'').trim(),birlik:(S.draft.npBirlik||'').trim(),izoh:(S.draft.npIzoh||'').trim(),verified:true,src:`qo'lda kiritilgan`};
       S.draft.npNom=S.draft.npSoni=S.draft.npBirlik=S.draft.npIzoh='';saveEq(S.eqId,t=>{(t.parts=t.parts||[]).push(p);});break;}
     case 'partDel':{const i=+d.i;saveEq(S.eqId,t=>{t.parts.splice(i,1);});break;}
-    case 'pvOpen':{const dr=drFind(d.id);if(dr&&window.KTUX_LOKAL&&KTUX_LOKAL.kut(drIds(dr),()=>pvOpen(d.id))){toast('Chizma yuklanmoqda…');return;}pvOpen(d.id);return;}
+    case 'pvOpen':{const dr=drFind(d.id);if(dr&&window.KTUX_LOKAL&&KTUX_LOKAL.kut((dr.pages||[]).length?dr.pages:[dr.id],()=>pvOpen(d.id))){toast('Chizma yuklanmoqda…');return;}pvOpen(d.id);return;}
     case 'pvX':pvClose();return;
     case 'pvZ':pvSet(+d.v>0?pvZ*1.5:pvZ/1.5);return;
     case 'drAsk':S.confirm='dr:'+d.i;break;
