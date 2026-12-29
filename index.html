@@ -2,6 +2,10 @@
 .fold .fs{flex:none;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;font:500 24px/1 system-ui,sans-serif}
 .fold small{font:400 14px/1.4 system-ui,sans-serif}
 .fold .pill{font:500 13px/1.4 system-ui,sans-serif}
+#flD{width:min(420px,calc(100vw - 32px));border:0;border-radius:10px;padding:20px;box-sizing:border-box}
+#flD::backdrop{background:rgba(0,0,0,.5)}
+#flD h2{margin:0 0 8px}#flD p{margin:0 0 12px}#flN{font-weight:600;overflow-wrap:anywhere}
+#flD .btn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin:0 0 10px;text-decoration:none}
 </style></head><body>
 <title>КТУХ</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -185,6 +189,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </main>
 <div id="pv" role="dialog" aria-modal="true" aria-labelledby="pvT" hidden><div class="pvh"><b id="pvT"></b><button type="button" data-act="pvZ" data-v="-1" aria-label="Kichraytirish">−</button><button type="button" data-act="pvZ" data-v="1" aria-label="Kattalashtirish">+</button><button type="button" data-act="pvX" aria-label="Yopish">×</button></div><div class="pvb" id="pvB" tabindex="0"></div></div>
 <dialog id="menu" aria-labelledby="mnT"><div class="mnh"><b id="mnT">Oynalar</b><button type="button" class="back" data-act="mnX" aria-label="Menyuni yopish"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div><nav id="mnL" aria-label="Oynalar"></nav></dialog>
+<dialog id="flD" aria-labelledby="flT"><h2 id="flT">Faylni brauzerda saqlang</h2><p>Bu ilova faylni o'zi saqlay olmadi. Fayl tayyor, uni Chrome saqlaydi.</p><p id="flN"></p><a class="btn" id="flA" target="_blank" rel="noopener noreferrer" href="#">Chrome'da saqlash</a><button type="button" class="btn ghost" id="flC">Havolani nusxalash</button><button type="button" class="btn ghost" id="flX">Yopish</button><p id="flM" role="status" class="muted"></p></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -669,6 +674,26 @@ function saveDoc(col,id,mut,okMsg){const cur=S[col]&&S[col][id]?clone(S[col][id]
 function saveEq(id,mut,ok){const cur=clone(S.eq[id]||{});mut(cur);return dbw(()=>db.doc('eqtypes/'+id).set(cur),ok);}
 function toast(m,k){const t=$('toast');t.textContent=m;t.className='show '+(k||'');clearTimeout(toast.t);toast.t=setTimeout(()=>{t.className='';},4500);}
 
+/* ---------- fayl saqlash ----------
+   Ayrim Claude Android ilovalari fayl saqlay olmaydi. Unda fayl siqilib, havolaning # qismida FAYL sahifasiga beriladi va telefon brauzerida saqlanadi.
+   # qismi serverga yuborilmaydi. */
+const FAYL=new URL('fayl.html',location.href.split('#')[0]).href;
+async function linkF(name,data){
+  let b=new Uint8Array(await new Blob([data]).arrayBuffer()),z='0',t='';
+  if(window.CompressionStream){b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());z='1';}
+  for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode.apply(null,b.subarray(i,i+8192));
+  return FAYL+'#'+z+'.'+encodeURIComponent(name)+'.'+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function saveF(name,data){
+  const copy=new Uint8Array(data).slice(),alt=()=>linkF(name,copy).then(u=>{$('flN').textContent=name;$('flA').href=u;$('flM').textContent='';if(!$('flD').open)$('flD').showModal();},()=>toast(`Faylni saqlab bo'lmadi.`,'bad'));
+  if(!dl)return alt();
+  toast('Fayl tayyorlanmoqda…');
+  return dl.save({filename:name,data}).then(()=>toast('Fayl saqlandi: '+name,'ok'),e=>{const c=e&&e.code;if(c==='declined')return toast('Fayl saqlanmadi.');if(c==='rate_limited')return toast(`Oldingi fayl oynasi hali ochiq. Bir ozdan keyin qayta bosing.`,'bad');return alt();});
+}
+$('flX').onclick=()=>$('flD').close();
+$('flA').onclick=()=>{$('flM').textContent=`Brauzer ochilmasa, havolani nusxalab, Chrome manzil qatoriga qo'ying.`;};
+$('flC').onclick=()=>{const no=()=>{$('flM').textContent=`Nusxalab bo'lmadi. Yuqoridagi tugmani bosib turib, havolani nusxalang.`;};try{navigator.clipboard.writeText($('flA').href).then(()=>{$('flM').textContent=`Havola nusxalandi. Uni Chrome manzil qatoriga qo'ying.`;},no);}catch(e){no();}};
+
 /* ---------- umumiy bo'laklar ---------- */
 const empty=t=>`<div class="card note">${esc(t)}</div>`;
 function noPlan(){
@@ -927,13 +952,12 @@ const F5U={'1tys':['ЖДЦ-1','по цеху ЖДЦ-1','Начальник ЖД�
 const F5S=[['gi','Главный инженер УПЖТ',''],['gm','Главный механик УПЖТ',''],['ns','Начальник СПТО',''],['e1','Электромеханик СПТО (1)',''],['e2','Электромеханик СПТО (2)','']].concat(Object.keys(F5U).filter(u=>F5U[u][2]).map(u=>[u,F5U[u][2],F5U[u][3]]));
 function f5V(){const o={},x=(S.hujjat.imzo||{}).f5||{};F5S.forEach(k=>{o[k[0]]=x[k[0]]!=null?x[k[0]]:k[2];});return o;}
 function xF5(g){
-  if(!dl){toast(`Fayl saqlash bu ko'rinishda mavjud emas.`,'bad');return;}
   const w=S.win,v=f5V(),rm=recMap(),y=S.yil,m=S.oy,pm=mk(),kod=Object.assign({},KOD0,hjIm().kod),D=sched(m).d,past=todayS().slice(0,7)>pm;
   const L=selOf(w).map(u=>{const rs=groupRows([u],g,m);if(!rs.length)return null;const U=F5U[u];
     const rows=rs.map(it=>{const rc=rm[it.pid],p=D[it.pid],pe=pm+'-'+pad2(p[1]),dn=rc&&rc.sana.slice(0,7)<=pm;return {nom:hjNom(it.nom,it.marka),inv:String(it.inv||''),h:hrsOf(it),vid:mulN(kod[it.tt]||'',it.n).replace('-','/'),p,f:factD(rc,y,m),fh:dn?factH(rc,hrsOf(it)):0,kind:f5Kind(it.tt),st:dn?(rc.sana>pe?'mv':'ok'):'no',izoh:rc&&!dn&&it.last?'Вып. '+fmtD(rc.sana).slice(0,5):''};});
     return {ceh:U[0],po:U[1],gr:F5G[g][0],y,m,gi:v.gi,sum:past||rs.some(it=>rm[it.pid]),rows,sig:[['Главный механик УПЖТ',v.gm]].concat(U[2]?[[U[2],v[u]]]:[],[['Начальник СПТО',v.ns],['Электромеханики СПТО',v.e1],['',v.e2]])};}).filter(Boolean);
   if(!L.length)return;const name='Forma5_'+F5G[g][1].replace(/[^A-Za-z]+/g,'_')+'_'+MONTHS[m-1]+'_'+y+'.xlsx';
-  dl.save({filename:name,data:f5Xlsx(L)}).then(()=>toast('Fayl saqlandi: '+name,'ok'),e=>{const c=e&&e.code;if(c!=='declined')toast(c==='host_unavailable'?`Bu ilovada fayl saqlanmaydi. Sahifani telefon brauzerida (Chrome) oching.`:`Faylni saqlab bo'lmadi.`,'bad');});
+  saveF(name,f5Xlsx(L));
 }
 function vRot(){
   if(!hasPlan())return noPlan();
@@ -1343,10 +1367,9 @@ function vHj(){
   return h+`</section>`;
 }
 function xHj(act){
-  if(!dl){toast(`Fayl saqlash bu ko'rinishda mavjud emas.`,'bad');return;}
   const im=Object.assign({},hjIm(),{em:(hjIm().em||{})[S.win]||''}),rm=recMap(),kr=S.hjG==='k',l=hjCur().map(x=>Object.assign({},x,{sana:fmtD(hjSana(x,rm))||''})).filter(x=>!act||x.sana);if(!l.length)return;
   const data=docxOf((act?docAct:docDef)(im,S.yil,S.oy,l,kr)),name=(act?'Dalolatnoma_':'Nuqsonlar_royxati_')+HJG[S.hjG]+'_'+MONTHS[S.oy-1]+'_'+S.yil+'.docx';
-  dl.save({filename:name,data}).then(()=>toast('Fayl saqlandi: '+name,'ok'),e=>{const c=e&&e.code;if(c!=='declined')toast(c==='host_unavailable'?`Bu ilovada fayl saqlanmaydi. Sahifani telefon brauzerida (Chrome) oching.`:`Faylni saqlab bo'lmadi.`,'bad');});
+  saveF(name,data);
 }
 function vIsh(){
   const D=S.draft,ad=S.isAdmin,e=S.isEd,l=Object.keys(S.ishchi).map(id=>Object.assign({id},S.ishchi[id])).sort((a,b)=>String(a.fish).localeCompare(b.fish,'uz'));let h='';
@@ -1581,9 +1604,8 @@ function ttN(it){return it.n>1?ttShort(it.tt,it.n):TT[it.tt]||it.tt;}
 function hrT(it){const x=hrsOf(it);return x?x+' soat':'';}
 function nmk(it){return esc(it.nom)+(it.marka?` <span class="muted">${esc(it.marka)}</span>`:'');}
 function saveXlsx(wb,name){
-  if(!dl){toast(`Fayl saqlash bu ko'rinishda mavjud emas.`,'bad');return;}
   let data;try{data=XLSX.write(wb,{bookType:'xlsx',type:'array'});}catch(e){toast(`Faylni tayyorlab bo'lmadi.`,'bad');return;}
-  dl.save({filename:name,data}).then(()=>toast('Fayl saqlandi: '+name,'ok'),e=>{const c=e&&e.code;if(c==='declined')return;toast(c==='host_unavailable'?`Bu ilovada fayl saqlanmaydi. Sahifani telefon brauzerida (Chrome) oching.`:`Faylni saqlab bo'lmadi.`,'bad');});
+  saveF(name,data);
 }
 function xRot(){
   const rmX=recMap(),w=S.win,sel=selOf(w),rows=[[`OYLIK ROT JADVALI: ${MONTHS[S.oy-1].toUpperCase()} ${S.yil}`],[`Elektromexanik: ${mName(w)}`],[`Uchastkalar: ${sel.map(u=>UCH[u]).join(', ')}`],[]];
