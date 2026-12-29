@@ -219,28 +219,42 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     upload:async(f,o)=>{await open;const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),b=new Blob([f],{type:(o&&o.type)||f.type});await tx(['files'],t=>t.objectStore('files').put(b,id));urls[id]=URL.createObjectURL(b);return{id};},
     delete:async id=>{await open;await tx(['files'],t=>t.objectStore('files').delete(id));if(urls[id])URL.revokeObjectURL(urls[id]);delete urls[id];}
   };
+  /* Telegram ichida (Mini App) brauzer fayl saqlamaydi: fayl siqilib, havolaning # qismida Chrome'dagi fayl.html ga beriladi.
+     # qismi serverga yuborilmaydi, fayl telefonning o'zida qoladi. */
+  const TG=window.TelegramWebviewProxy&&window.TelegramWebviewProxy.postEvent?(n,d)=>{try{window.TelegramWebviewProxy.postEvent(n,JSON.stringify(d||{}));}catch(e){}}:null;
+  if(TG){TG('web_app_ready');TG('web_app_expand');TG('web_app_setup_swipe_behavior',{allow_vertical_swipe:false});}
+  const u8=async d=>new Uint8Array(await(d instanceof Blob?d:new Blob([d])).arrayBuffer());
+  async function tgFile(name,data){
+    let b=await u8(data),z='0';
+    if(window.CompressionStream){b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());z='1';}
+    let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode.apply(null,b.subarray(i,i+8192));
+    t=btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    if(t.length>400000)throw{code:'katta'};
+    TG('web_app_open_link',{url:new URL('fayl.html',location.href.split('#')[0]).href+'#'+z+'.'+encodeURIComponent(name)+'.'+t,try_browser:'chrome'});
+  }
   const saveFile=(name,data)=>{const a=document.createElement('a'),u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);};
-  const ns={db,user,assets,downloads:{save:async o=>saveFile(o.filename,o.data)}};
+  const ns={db,user,assets,downloads:{save:async o=>{if(!TG)return saveFile(o.filename,o.data);await tgFile(o.filename,o.data);throw{code:'declined'};}}};
   window.claude={use:async n=>{if(n==='db')try{await open;}catch(e){return null;}return ns[n]||null;}};
   window.KTUX_LOKAL={url:id=>urls[id]||''};
 
   /* ---- zaxira nusxa: yuklab olish va tiklash ---- */
   const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b);});
   const unb=s=>{const i=s.indexOf(','),t=(s.slice(0,i).match(/^data:([^;]+)/)||[])[1]||'',x=atob(s.slice(i+1)),a=new Uint8Array(x.length);for(let j=0;j<x.length;j++)a[j]=x.charCodeAt(j);return new Blob([a],{type:t});};
-  async function exportAll(){await open;const s=idb.transaction('files').objectStore('files'),[k,v]=await Promise.all([req(s.getAllKeys()),req(s.getAll())]),files={};for(let i=0;i<k.length;i++)files[k[i]]=await b64(v[i]);
-    const d=new Date(),p=n=>String(n).padStart(2,'0');saveFile(`KTUX_malumotlar_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`,JSON.stringify({format:'ktux-1',docs:mem,files}));}
+  const nusxaNom=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `KTUX_malumotlar_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;};
+  async function exportAll(){await open;if(TG)return tgFile(nusxaNom(),JSON.stringify({format:'ktux-1',docs:mem}));const s=idb.transaction('files').objectStore('files'),[k,v]=await Promise.all([req(s.getAllKeys()),req(s.getAll())]),files={};for(let i=0;i<k.length;i++)files[k[i]]=await b64(v[i]);
+    saveFile(nusxaNom(),JSON.stringify({format:'ktux-1',docs:mem,files}));}
   async function importAll(file){
     const o=JSON.parse(await file.text());if(o.format!=='ktux-1'||!o.docs||Object.keys(o.docs).some(k=>k.split('/').length!==2))throw 0;await open;
     const n=Object.keys(o.docs).length;if(!n)throw 0;
     if(Object.keys(mem).filter(k=>k!=='config/owner').length&&!confirm(`Shu brauzerdagi hamma ma'lumot fayldagisi (${n} ta yozuv) bilan almashadi. Davom etasizmi?`))return;
     const files=Object.entries(o.files||{}).map(([k,v])=>[k,unb(v)]);
-    await tx(['docs','files'],t=>{const a=t.objectStore('docs'),b=t.objectStore('files');a.clear();b.clear();Object.entries(o.docs).forEach(([k,v])=>a.put(v,k));files.forEach(([k,v])=>b.put(v,k));});
+    await tx(['docs','files'],t=>{const a=t.objectStore('docs'),b=t.objectStore('files');a.clear();if(o.files)b.clear();Object.entries(o.docs).forEach(([k,v])=>a.put(v,k));files.forEach(([k,v])=>b.put(v,k));});
     if(ch)ch.postMessage('');location.reload();}
   document.addEventListener('DOMContentLoaded',()=>{
     const f=document.createElement('footer');f.className='wrap';f.id='lokal';f.style.cssText='padding-top:24px;padding-bottom:32px';
-    f.innerHTML=`<section class="card"><h2>Ma'lumotlar nusxasi</h2><p class="muted">Ma'lumotlar faqat shu brauzerda saqlanadi va boshqa qurilmada ko'rinmaydi. Vaqti-vaqti bilan nusxasini yuklab oling.</p><div class="row2" style="margin-top:10px"><button type="button" class="btn" id="lkOut">Nusxani yuklab olish</button><button type="button" class="btn ghost" id="lkIn">Nusxadan tiklash</button><input type="file" id="lkF" accept=".json,application/json" hidden></div><p id="lkM" role="status"></p></section>`;
+    f.innerHTML=`<section class="card"><h2>Ma'lumotlar nusxasi</h2><p class="muted">Ma'lumotlar faqat ${TG?'shu telefondagi Telegram ichida':'shu brauzerda'} saqlanadi va boshqa joyda ko'rinmaydi. Vaqti-vaqti bilan nusxasini yuklab oling.</p><div class="row2" style="margin-top:10px"><button type="button" class="btn" id="lkOut">Nusxani yuklab olish</button><button type="button" class="btn ghost" id="lkIn">Nusxadan tiklash</button><input type="file" id="lkF" accept=".json,application/json" hidden></div><p id="lkM" role="status"></p></section>`;
     document.querySelector('main').after(f);const $=i=>document.getElementById(i),say=t=>{$('lkM').textContent=t;};
-    $('lkOut').onclick=()=>exportAll().then(()=>say('Nusxa tayyor.'),()=>say("Nusxa olib bo'lmadi."));
+    $('lkOut').onclick=()=>exportAll().then(()=>say(TG?"Nusxa brauzerda ochiladi. Unda chizmalar rasmi yo'q, tiklaganda bor chizmalar o'chmaydi.":'Nusxa tayyor.'),()=>say("Nusxa olib bo'lmadi."));
     $('lkIn').onclick=()=>$('lkF').click();
     $('lkF').onchange=e=>{const x=e.target.files[0];e.target.value='';if(!x)return;say('Yuklanmoqda…');importAll(x).then(()=>say(''),()=>say("Bu fayl КТУХ nusxasi emas yoki brauzerda joy yetmadi. Ma'lumot o'zgarmadi."));};
     open.catch(()=>say("Bu brauzer ma'lumot saqlashga ruxsat bermadi. Oddiy (inkognito bo'lmagan) oynada oching."));
