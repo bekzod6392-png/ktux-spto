@@ -47,6 +47,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .home{isolation:isolate}
 .top.home{position:relative}
 .home #mnB{position:absolute;z-index:1;left:max(12px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12px);margin:0;background:var(--head);border-radius:4px}
+@media (min-width:760px){.home #mnB{position:relative;left:auto;top:auto;align-self:flex-start;margin-right:8px}}
 #mnB+.back{margin-left:-8px}
 #menu{position:fixed;inset:0 auto 0 0;margin:0;padding:0;border:0;width:min(330px,86vw);height:100vh;height:100dvh;max-height:none;max-width:none;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
 #menu[open]{animation:mnIn .18s ease-out}
