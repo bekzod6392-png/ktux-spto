@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KTUX test mashqi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="robots" content="noindex"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1b18);--ink:light-dark(#1d1b16,#f4f1e8);--mut:light-dark(#625d50,#b8b2a2);--line:light-dark(#cfc9ba,#4b483f);--y:light-dark(#ffc91f,#e0ab00);--yi:#1d1b16;--sel:light-dark(#fff3c4,#3d3415);--ok:light-dark(#0b6b3a,#7fdca6);--okb:light-dark(#dcf5e6,#163825);--no:light-dark(#b3201a,#ff9d94);--nob:light-dark(#fde4e1,#461d1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+.in{max-width:760px;margin:auto;padding-inline:18px}
+button{font:inherit;color:inherit;background:none;border:2px solid var(--line);border-radius:10px;min-height:48px;padding:10px 16px;cursor:pointer}
+button:focus-visible,input:focus-visible+span,h2:focus-visible{outline:3px solid #1769d1;outline-offset:2px}
+.go{background:var(--y);color:var(--yi);border-color:var(--y);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{background:var(--y);color:var(--yi)}#top svg{display:block;width:100%;height:auto}
+#top h1{font-size:clamp(36px,9vw,52px);padding:4px 0 18px}
+#home fieldset{border:0;padding:0;margin:24px 0 0}legend{font-weight:700;padding:0 0 8px}
+.op{display:grid;gap:10px}.op.d{grid-template-columns:repeat(3,minmax(0,1fr))}.op.r{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:560px){.op.r{grid-template-columns:repeat(3,minmax(0,1fr))}.op.m{grid-template-columns:1fr 1fr}}
+.op label{position:relative;display:block}.op input{position:absolute;opacity:0}
+.op span{display:block;height:100%;border:2px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;font-weight:700;line-height:1.3}
+.op small{display:block;font-weight:400;font-size:14px;color:var(--mut);margin-top:3px}
+.op input:checked+span{background:var(--sel);border-color:var(--y);box-shadow:0 0 0 1px var(--y)}
+#acts{margin:26px 0 12px;display:grid;gap:10px}
+#msg,.note{color:var(--mut);font-size:15px}
+</style>
+<style>
+.ybar{background:var(--y);color:var(--yi);padding:20px 0}.ybar h1{font-size:36px}
+#gate .in,#adm .in{padding-block:20px}#gate p{margin:0 0 14px}#gate label{display:block;font-weight:700;margin:0 0 16px}
+#gate input,#gate select{display:block;width:100%;font:inherit;font-weight:400;color:inherit;background:var(--bg);border:2px solid var(--mut);border-radius:10px;min-height:50px;padding:10px 13px;margin-top:6px}
+#gate input:focus-visible,#gate select:focus-visible{outline:3px solid #1769d1;outline-offset:2px}
+#gate button,#gate a.go{width:100%;display:block;text-align:center;text-decoration:none;border-radius:10px;padding:12px 16px}
+#adm h2{font-size:26px;margin:22px 0 4px}#al article{border-top:2px solid var(--line);padding:14px 0}#al p{margin:0 0 8px}#al b{font-size:18px}
+#adm label.fl{display:block;border:2px solid var(--line);border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;text-align:center}#adm label.fl input{position:absolute;opacity:0;width:1px}#adm label.fl:focus-within{outline:3px solid #1769d1}
+</style>
+<main id="gate"><div class="ybar"><div class="in" style="padding-block:0"><h1>KTUX test mashqi</h1></div></div><div class="in"><p id="gt" role="status">Tekshirilmoqda…</p>
+<form id="gf" hidden><label>Familiya, ism<input id="gi" maxlength="60" autocomplete="name" required></label><label>Lavozim<select id="gl"></select></label><button class="go" id="gs">So‘rov yuborish</button></form>
+<button class="go" id="gr" hidden>Qayta tekshirish</button><a class="go" id="ga" href="https://t.me/ktux_bot/test" hidden>Telegramda ochish</a></div></main>
+<main id="adm" hidden><div class="ybar"><div class="in" style="padding-block:0"><h1 id="ah" tabindex="-1">Kirish ruxsatlari</h1></div></div><div class="in"><p id="am" role="status"></p><div id="al"></div>
+<h2>Savollar</h2><p class="note" id="av"></p><label class="fl"><input type="file" id="af">Savollar faylini yuklash</label><p><button id="ab">Testga qaytish</button></p></div></main>
+<main id="home" hidden>
+<div id="top"><div class="in">
+<svg viewBox="0 0 720 210" role="img" aria-label="Ko‘prikli kran yuk ko‘tarib turibdi">
+<path d="M0 0H22V210H0zM698 0H720V210H698z" fill="#1d1b16"/><path d="M22 44H50V34H22zM670 34H698V44H670z" fill="#1d1b16"/>
+<rect x="30" y="16" width="660" height="24" fill="#fff"/><path d="M30 32H690V40H30z" fill="#d9d3c3"/><path d="M30 16H690M30 40H690" stroke="#1d1b16" stroke-width="3"/>
+<path d="M80 40h70v44l-12 14H92l-12-14z" fill="#1d1b16"/><path d="M90 50h50v26H90z" fill="#bfe0ee"/><path d="M90 76l28-26h14l-28 26z" fill="#e6f4fa"/>
+<path d="M392 2h96v16h-96z" fill="#c9271e"/><path d="M392 12h96v6h-96z" fill="#8f1610"/><circle cx="408" cy="19" r="6" fill="#1d1b16"/><circle cx="472" cy="19" r="6" fill="#1d1b16"/>
+<path d="M432 40V88M448 40V88" stroke="#1d1b16" stroke-width="3"/><rect x="424" y="86" width="32" height="20" rx="4" fill="#c9271e"/>
+<path d="M440 106v9a9 9 0 1 1-9 9" fill="none" stroke="#1d1b16" stroke-width="6" stroke-linecap="round"/>
+<path d="M440 130L372 158M440 130L508 158" stroke="#1d1b16" stroke-width="3"/>
+<rect x="352" y="156" width="176" height="42" fill="#fff"/><path d="M352 184H528V198H352z" fill="#d9d3c3"/><rect x="352" y="156" width="176" height="42" fill="none" stroke="#1d1b16" stroke-width="3"/>
+<path d="M412 178l18 14 36-28" transform="translate(2 -1)" fill="none" stroke="#c9271e" stroke-width="8"/>
+</svg><h1>KTUX test mashqi</h1></div></div>
+<form class="in" id="f">
+<fieldset><legend>Kim uchun</legend><div class="op r" id="fr"></div></fieldset>
+<fieldset><legend>Daraja</legend><div class="op d" id="fd"></div></fieldset>
+<fieldset><legend>Savollar soni</legend><div class="op d" id="fn"></div></fieldset>
+<fieldset><legend>Rejim</legend><div class="op m" id="fm"></div></fieldset>
+<div id="acts"><button class="go" id="start">Testni boshlash</button><button type="button" id="cont" hidden></button><button type="button" id="mist" hidden></button><button type="button" id="adb" hidden></button></div>
+<p class="note">Natija va xatolaringiz faqat shu qurilmada saqlanadi.</p>
+</form></main>
+<style>
+#bar{background:var(--y);color:var(--yi);padding:12px 0 0;position:sticky;top:0;z-index:2}
+#bar .in>div:first-child{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:15px;line-height:1.25}
+#bar button{border-color:var(--yi);min-height:44px;padding:6px 14px;font-weight:700;flex:none}
+#rail{height:42px;margin-top:8px;position:relative;border-top:7px solid var(--yi)}
+#trol{position:absolute;top:-12px;width:32px;margin-left:-16px;transition:left .35s}
+#card{padding-block:22px 40px}#card h2{font:700 21px/1.35 "Sofia Sans",system-ui,sans-serif;text-wrap:pretty}
+#ops{display:grid;gap:10px;margin:18px 0}
+#ops button{display:grid;grid-template-columns:28px 1fr;gap:6px;text-align:left;align-items:start;line-height:1.35;padding:12px 14px}
+#ops b{font-weight:700}#ops button:disabled{cursor:default;color:inherit}
+#ops .s{background:var(--sel);border-color:var(--y)}.ok{background:var(--okb);border-color:var(--ok)!important}.no{background:var(--nob);border-color:var(--no)!important}
+#fb b{display:block}#fb{margin:0 0 16px}
+</style>
+<main id="quiz" hidden>
+<div id="bar"><div class="in"><div><span id="info"></span><button id="quit">To‘xtatish</button></div>
+<div id="rail"><svg id="trol" viewBox="0 0 32 42" aria-hidden="true"><path d="M2 0h28v12H2z" fill="#c9271e"/><path d="M16 12v14" stroke="#1d1b16" stroke-width="3"/><path d="M16 26v3a5 5 0 1 1-5 5" fill="none" stroke="#1d1b16" stroke-width="4" stroke-linecap="round"/></svg></div></div></div>
+<div class="in" id="card"><h2 id="qt" tabindex="-1"></h2><div id="ops"></div><div id="fb" aria-live="polite"></div>
+<div class="row"><button id="prev">Oldingi</button><button class="go" id="next"></button></div><p id="msg" role="status"></p></div>
+</main>
+<style>
+#rtop{background:var(--y);color:var(--yi);padding:28px 0}#rtop h2{font-size:clamp(64px,20vw,104px)}#rtop p{margin:6px 0 0;font-weight:600}
+#res .row{margin:22px 0}#rl article{border-top:2px solid var(--line);padding:16px 0}#rl p{margin:6px 0}#rl .q{font-weight:700}
+.g{color:var(--ok);font-weight:600}.b{color:var(--no)}
+</style>
+<main id="res" hidden><div id="rtop"><div class="in"><h2 id="pct" tabindex="-1"></h2><p id="rs"></p></div></div>
+<div class="in"><div class="row"><button class="go" id="redo">Xatolarni qayta yechish</button><button id="again">Yangi test</button></div><div id="rl"></div></div></main>
+<script>
+{
+let D=null;
+const ROLE={em:'Elektromexanik',kt:'KTUX boshlig‘i va o‘rinbosari',ch:'Chilangar',el:'Elektromontyor',gk:'Chorpoyali kran boshqaruvchisi',pk:'Ko‘prikli kran boshqaruvchisi'},LV=['Yengil','O‘rta','Murakkab'],KEY='ktux-test-v1';
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={sel:{r:'em',d:0,n:'20',m:'mashq'},best:{},miss:{},seen:{},cur:null};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o}}catch(e){}
+for(const k in ROLE)S.miss[k]=S.miss[k]||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const get=(r,n)=>D[r][n-1];
+const pool=(r,d)=>D[r].filter(x=>x.l===d);
+const base=x=>x.q.replace(/^.*Amaliy holat: /,'').toLowerCase();
+const show=v=>{for(const i of['gate','adm','home','quiz','res'])$(i).hidden=i!==v;scrollTo(0,0)};
+const opt=(k,v,t,s)=>`<label><input type="radio" name="${k}" id="${k}-${v}" value="${v}" ${String(S.sel[k])===String(v)?'checked':''}><span>${t}${s?`<small>${s}</small>`:''}</span></label>`;
+const missOf=()=>S.miss[S.sel.r].filter(n=>get(S.sel.r,n).l===S.sel.d);
+function home(){
+  const {r,d}=S.sel;
+  $('fr').innerHTML=Object.keys(ROLE).map(k=>opt('r',k,ROLE[k],D[k].length+' ta savol')).join('');
+  $('fd').innerHTML=LV.map((t,i)=>opt('d',i,t,pool(r,i).length+' ta'+(S.best[r+i]!=null?`<br>eng yaxshi: ${S.best[r+i]}%`:''))).join('');
+  $('fn').innerHTML=opt('n','10','10 ta')+opt('n','20','20 ta')+opt('n','all','Hammasi',pool(r,d).length+' ta');
+  $('fm').innerHTML=opt('m','mashq','Mashq','Javob darhol ko‘rinadi')+opt('m','imtihon','Imtihon','Natija oxirida chiqadi');
+  const m=missOf().length;$('mist').hidden=!m;$('mist').textContent=`Shu darajadagi xatolarim (${m} ta)`;
+  const c=S.cur;$('cont').hidden=!c;if(c)$('cont').textContent=`Davom ettirish: ${ROLE[c.r]}, ${LV[c.d]}, ${c.i+1}/${c.q.length}`;
+  show('home');
+}
+function begin(ids,mode){
+  const {r,d}=S.sel;
+  S.cur={v:kesh.v,r,d,m:mode||S.sel.m,i:0,q:ids.map(n=>({n,o:mix([0,1,2,3,4]),a:null}))};save();draw();
+}
+function pick(){
+  const {r,d,n}=S.sel,p=mix(pool(r,d));
+  if(n==='all')return p.map(x=>x.n);
+  const u=new Set(),out=[];p.sort((a,b)=>(S.seen[r+a.n]||0)-(S.seen[r+b.n]||0));
+  for(const x of p){if(out.length==n)break;const b=base(x);if(!u.has(b)){u.add(b);out.push(x.n)}}
+  return mix(out);
+}
+const right=(c,q)=>q.a!=null&&q.a===get(c.r,q.n).a;
+function mark(c,q){
+  const k=c.r+q.n;S.seen[k]=(S.seen[k]||0)+1;
+  const s=new Set(S.miss[c.r]);right(c,q)?s.delete(q.n):s.add(q.n);S.miss[c.r]=[...s];
+}
+function draw(focus){
+  const c=S.cur,q=c.q[c.i],x=get(c.r,q.n),done=c.m==='mashq'&&q.a!=null,last=c.i===c.q.length-1;
+  $('info').innerHTML=`<b>${c.i+1} / ${c.q.length}</b><br>${ROLE[c.r]}, ${LV[c.d].toLowerCase()}`;
+  $('trol').style.left=(c.q.length<2?96:4+92*c.i/(c.q.length-1))+'%';
+  $('qt').textContent=x.q;
+  $('ops').innerHTML=q.o.map((o,i)=>{let k='';if(done)k=o===x.a?'ok':o===q.a?'no':'';else if(q.a===o)k='s';
+    return `<button data-o="${o}" class="${k}" aria-pressed="${q.a===o}" ${done?'disabled':''}><b>${'ABCDE'[i]}</b><span>${esc(x.o[o])}</span></button>`}).join('');
+  $('fb').innerHTML=done?`<b class="${right(c,q)?'g':'b'}">${right(c,q)?'To‘g‘ri':'Noto‘g‘ri. To‘g‘ri javob: '+'ABCDE'[q.o.indexOf(x.a)]}</b><span class="note">Manba: ${esc(x.s)}</span>`:'';
+  $('prev').hidden=!c.i;$('next').textContent=last?'Yakunlash':'Keyingi';
+  $('next').hidden=c.m==='mashq'&&!done;$('msg').textContent='';$('next').onclick=next;c.warn=0;
+  show2();if(focus)$('qt').focus({preventScroll:true});
+}
+function show2(){if($('quiz').hidden)show('quiz')}
+function choose(o){
+  const c=S.cur,q=c.q[c.i];if(c.m==='mashq'&&q.a!=null)return;
+  q.a=o;if(c.m==='mashq')mark(c,q);save();draw();
+  if(c.m==='mashq')$('next').scrollIntoView({block:'nearest'});
+}
+function next(){
+  const c=S.cur;if(c.i<c.q.length-1){c.i++;save();draw(1);scrollTo(0,0);return}
+  const e=c.q.filter(q=>q.a==null).length;
+  if(e&&!c.warn){c.i=c.q.findIndex(q=>q.a==null);const k=c.i;draw(1);$('msg').textContent=`${e} ta savolga javob berilmagan. Shu holicha yakunlash uchun “Yakunlash”ni yana bosing.`;$('next').textContent='Yakunlash';c.warn=1;$('next').onclick=()=>{$('next').onclick=next;finish()};return}
+  finish();
+}
+let last=null;
+function finish(){
+  const c=S.cur,g=c.q.filter(q=>right(c,q)).length,p=Math.round(100*g/c.q.length);
+  if(c.m==='imtihon')c.q.forEach(q=>mark(c,q));
+  if(!c.rep){const k=c.r+c.d;S.best[k]=Math.max(S.best[k]||0,p)}
+  S.cur=null;last=c;save();
+  $('pct').textContent=p+'%';$('rs').textContent=`${c.q.length} tadan ${g} tasi to‘g‘ri. ${ROLE[c.r]}, ${LV[c.d].toLowerCase()} daraja.`;
+  const w=c.q.filter(q=>!right(c,q));$('redo').hidden=!w.length;
+  $('rl').innerHTML=w.length?w.map(q=>{const x=get(c.r,q.n);return `<article><p class="q">${esc(x.q)}</p><p class="b">Sizning javobingiz: ${q.a==null?'berilmagan':esc(x.o[q.a])}</p><p class="g">To‘g‘ri javob: ${esc(x.o[x.a])}</p><p class="note">${esc(x.s)}</p></article>`}).join(''):'<p>Xato yo‘q, hamma javob to‘g‘ri.</p>';
+  show('res');$('pct').focus({preventScroll:true});
+}
+const repeat=ids=>{begin(mix(ids),'mashq');S.cur.rep=1;save()};
+$('f').addEventListener('change',e=>{const t=e.target;S.sel[t.name]=t.name==='d'?+t.value:t.value;save();const y=scrollY,id=t.id;home();scrollTo(0,y);$(id).focus({preventScroll:true})});
+$('f').addEventListener('submit',e=>{e.preventDefault();begin(pick())});
+$('cont').onclick=()=>draw(1);$('mist').onclick=()=>repeat(missOf());
+$('ops').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)choose(+b.dataset.o)};
+$('prev').onclick=()=>{$('next').onclick=next;S.cur.i--;save();draw(1);scrollTo(0,0)};
+$('next').onclick=next;$('quit').onclick=()=>{$('next').onclick=next;home()};
+$('again').onclick=home;$('redo').onclick=()=>{S.sel.r=last.r;S.sel.d=last.d;repeat(last.q.filter(q=>!right(last,q)).map(q=>q.n))};
+/* kirish: server Telegram imzosini tekshiradi, savollarni faqat ruxsat berilgan odamga beradi */
+const BAZA='https://script.google.com/macros/s/AKfycbxVW0AxbepuJcIs9sqtIHBciueLZrkpG7fsPThRP53e9wR5fOlnMVw_hQV3j0UWUalv/exec',QK='ktux-test-savol';
+const T=window.Telegram&&Telegram.WebApp,ini=T&&T.initData||'';let tok='',ME={},kesh=null;
+try{kesh=JSON.parse(localStorage.getItem(QK))}catch(e){}
+const XT={kirish:'Telegram hisobingiz tasdiqlanmadi. Testni yopib, havolani qayta bosing.',eskirgan:'Kirish muddati tugadi. Testni yopib, havolani qayta bosing.',telegram:'Telegram ilovangiz eskirgan. Uni yangilab, qayta oching.',ruxsat:'Test hozircha yopiq. Birozdan keyin qayta urinib ko‘ring.',sorov:'Google’dagi baza kodi hali yangilanmagan.',ism:'Familiya va ismingizni to‘liq yozing.',kop:'So‘rovlar juda ko‘p. Keyinroq urinib ko‘ring.'};
+async function call(q,yangi){
+  for(let i=0;;i++){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);let o;
+    try{o=await(await fetch(BAZA,{method:'POST',body:JSON.stringify({...q,...(tok&&!yangi?{tok}:{init:ini})}),signal:c.signal})).json()}catch(e){throw 'Internet yo‘q yoki baza javob bermadi. Qayta urinib ko‘ring.'}finally{clearTimeout(t)}
+    if(o.tok)tok=o.tok;if(!o.err)return o;
+    if(tok&&!i&&!yangi&&/^(kirish|eskirgan)$/.test(o.err)){tok='';continue}
+    throw XT[o.err]||'Bazada xato. Birozdan keyin qayta urinib ko‘ring.';
+  }
+}
+function gate(m,k){$('gt').textContent=m;$('gf').hidden=k!=='f';$('gr').hidden=k!=='r';$('ga').hidden=k!=='a';if($('gate').hidden)show('gate')}
+function ochil(o){
+  ME=o;
+  if(o.hol!=='ok'){kesh=null;try{localStorage.removeItem(QK)}catch(e){}D=null;
+    if(o.hol==='yoq')return gate('Test faqat tasdiqlangan ishchilar uchun. Ma’lumotingizni yozib, so‘rov yuboring.','f');
+    if(o.hol==='kut')return gate(`${o.ism}, so‘rovingiz yuborildi. KTUX rahbariga ayting, tasdiqlagach test ochiladi.`,'r');
+    return gate('Sizga test yopilgan. Savolingiz bo‘lsa, KTUX rahbariga murojaat qiling.','r')}
+  if(o.d){kesh={v:o.v,d:JSON.parse(o.d)};try{localStorage.setItem(QK,JSON.stringify(kesh))}catch(e){}}
+  if(!o.v){if(o.ega)return adm();return gate('Savollar hali yuklanmagan. Birozdan keyin qayta oching.','r')}
+  D=kesh.d;
+  /* savollar yangilangan bo'lsa, eski raqamlar ortiqcha qolmasin */
+  const bor=(r,n)=>D[r]&&n>0&&n<=D[r].length;for(const r in ROLE)S.miss[r]=S.miss[r].filter(n=>bor(r,n));
+  if(S.cur&&(S.cur.v||o.v)!==o.v)S.cur=null;
+  const p=(T.initDataUnsafe||{}).start_param;if(ROLE[p])S.sel.r=p;else if(o.lav&&!S.tan)S.sel.r=o.lav;S.tan=1;save();
+  $('adb').hidden=!o.ega;$('adb').textContent='Kirish ruxsatlari'+(o.kut?` (${o.kut} ta yangi so‘rov)`:'');home();
+}
+async function tek(){gate('Tekshirilmoqda…');try{ochil(await call({a:'tkir',v:kesh?kesh.v:''}))}catch(e){gate(e.message||e,'r')}}
+$('gr').onclick=tek;
+$('gl').innerHTML=Object.keys(ROLE).map(k=>`<option value="${k}">${ROLE[k]}</option>`).join('');{const p=T&&(T.initDataUnsafe||{}).start_param;if(ROLE[p])$('gl').value=p}
+$('gf').onsubmit=async e=>{e.preventDefault();const b=$('gs');b.disabled=true;$('gt').textContent='Yuborilmoqda…';
+  try{ochil(await call({a:'tsor',ism:$('gi').value,lav:$('gl').value},1))}catch(x){gate(x.message||x,'f')}b.disabled=false};
+/* egasi oynasi */
+const HL=[['kut','Yangi so‘rovlar'],['ok','Ruxsat berilgan'],['rad','Yopilgan']];
+function royxat(l){
+  ME.kut=l.filter(x=>x.st==='kut').length;$('adb').textContent='Kirish ruxsatlari'+(ME.kut?` (${ME.kut} ta yangi so‘rov)`:'');
+  const bt=(x,s,t,c)=>`<button data-id="${esc(x.id)}" data-s="${s}" class="${c||''}">${t}</button>`;
+  $('al').innerHTML=HL.map(([h,t])=>{const a=l.filter(x=>x.st===h);return a.length?`<h2>${t} (${a.length})</h2>`+a.map(x=>`<article><p><b>${esc(x.ism)}</b><br>${esc(ROLE[x.lav]||'')}<br><span class="note">Telegramda: ${esc(x.nm||'nomsiz')}, ID ${esc(x.id)}</span></p><div class="row">${h==='ok'?bt(x,'rad','Kirishni yopish'):bt(x,'ok','Ruxsat berish','go')+(h==='kut'?bt(x,'rad','Rad etish'):bt(x,'del','Ro‘yxatdan o‘chirish'))}</div></article>`).join(''):''}).join('')||'<p>Hali hech kim so‘rov yubormagan.</p>';
+}
+async function amal(q,m){$('am').textContent=m;$('al').inert=true;try{const r=await call(q);$('am').textContent='';return r}catch(e){$('am').textContent=e.message||e}finally{$('al').inert=false}}
+async function adm(){show('adm');$('av').textContent=D?`Bazada ${Object.values(D).reduce((s,x)=>s+x.length,0)} ta savol bor.`:'Savollar hali yuklanmagan. “KTUX test savollari.json” faylini tanlang.';$('ab').hidden=!D;$('ah').focus({preventScroll:true});
+  const r=await amal({a:'tlist'},'Ro‘yxat olinmoqda…');if(r)royxat(r.l)}
+$('adb').onclick=adm;$('ab').onclick=()=>home();
+$('al').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const r=await amal({a:'tqar',id:b.dataset.id,st:b.dataset.s},'Saqlanmoqda…');if(r)royxat(r.l)};
+$('af').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;
+  try{d=await f.text();const o=JSON.parse(d);if(!Object.keys(ROLE).every(k=>o[k].length))throw 0}catch(x){$('am').textContent='Bu fayl to‘g‘ri kelmadi. “KTUX test savollari.json” faylini tanlang.';scrollTo(0,0);return}
+  scrollTo(0,0);const r=await amal({a:'tyuk',d},'Savollar yuklanmoqda…');if(r){await tek();if(D){await adm();$('am').textContent=`${r.n} ta savol yuklandi.`}}};
+if(!ini)gate('Bu test faqat Telegram ichida ochiladi.','a');
+else{
+  T.ready();T.expand();
+  const th=()=>document.documentElement.dataset.theme=T.colorScheme;th();T.onEvent('themeChanged',th);
+  if(T.isVersionAtLeast('6.1')){T.setHeaderColor('#ffc91f');
+    T.BackButton.onClick(()=>{if(!D)return;$('next').onclick=next;home()});
+    const bk=()=>D&&$('home').hidden&&$('gate').hidden?T.BackButton.show():T.BackButton.hide();
+    const mo=new MutationObserver(bk);for(const i of['home','gate'])mo.observe($(i),{attributes:true,attributeFilter:['hidden']});bk()}
+  if(T.isVersionAtLeast('7.7'))T.disableVerticalSwipes();
+  tek();
+}
+}
+</script></body></html>
