@@ -361,16 +361,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     $('shY').onclick=()=>sync().catch(()=>{});$('shT').onclick=()=>run(eskiBaza);$('lkIn').onclick=()=>$('lkF').click();
     $('lkF').onchange=e=>{const x=e.target.files[0];e.target.value='';if(x)run(async()=>JSON.parse(await x.text()));};
     $('shC').onclick=()=>$('shCF').click();$('shQ').onclick=()=>$('shQF').click();
-    /* ehtiyot qismlar: faqat bazada yo'q qismlar qo'shiladi, bori o'zgarmaydi */
+    /* ehtiyot qismlar: bazada yo'g'i qo'shiladi; borining izohi faqat hech kim o'zgartirmagan bo'lsa yangilanadi */
     $('shQF').onchange=async e=>{
       const x=e.target.files[0];e.target.value='';if(!x)return;$('shQ').disabled=true;say2("Fayl o'qilmoqda…");
       try{
-        let l;try{l=Object.entries(JSON.parse(await x.text()).docs||{}).filter(([k,v])=>/^eqtypes\/[^/]+$/.test(k)&&v&&Array.isArray(v.parts)&&v.parts.length);if(!l.length)throw 0;}catch(z){say2("Bu faylda ehtiyot qism topilmadi.");return;}
-        await sync().catch(()=>{});let t=0,q=0;const w=[];
-        for(const [k,v] of l){const c=copy(mem[k])||Object.assign({},v,{parts:[],drawings:[]}),b=new Set((c.parts||[]).map(p=>p.nom)),y=v.parts.filter(p=>!b.has(p.nom));if(!y.length)continue;c.parts=(c.parts||[]).concat(y);t++;q+=y.length;w.push(shPut(k,c));}
+        let l,iz={};try{const J=JSON.parse(await x.text());iz=J.izoh||{};l=Object.entries(J.docs||{}).filter(([k,v])=>/^eqtypes\/[^/]+$/.test(k)&&v&&Array.isArray(v.parts)&&v.parts.length);if(!l.length)throw 0;}catch(z){say2("Bu faylda ehtiyot qism topilmadi.");return;}
+        await sync().catch(()=>{});let t=0,q=0,z=0;const w=[];
+        for(const [k,v] of l){const c=copy(mem[k])||Object.assign({},v,{parts:[],drawings:[]}),b=new Set((c.parts||[]).map(p=>p.nom)),y=v.parts.filter(p=>!b.has(p.nom)),e=iz[k]||{};let u=0;(c.parts||[]).forEach(p=>{const n=v.parts.find(x=>x.nom===p.nom);if(n&&e[p.nom]!=null&&p.izoh===e[p.nom]&&n.izoh!==p.izoh){p.izoh=n.izoh;u++;}});if(!y.length&&!u)continue;c.parts=(c.parts||[]).concat(y);t++;q+=y.length;z+=u;w.push(shPut(k,c));}
         if(!t){say2("Fayldagi hamma qismlar bazada bor.");return;}
-        say2(`Qo'shilmoqda: ${q} ta qism…`);await Promise.all(w);fire('eqtypes');
-        say2(M.out.length?`${q} ta qism telefonda saqlandi, internet kelganda bazaga yuboriladi.`:`Tayyor: ${t} ta uskuna turiga ${q} ta qism qo'shildi.`);
+        say2(`Yozilmoqda: ${q} ta yangi qism, ${z} ta izoh…`);await Promise.all(w);fire('eqtypes');
+        say2(M.out.length?`${q} ta qism va ${z} ta izoh telefonda saqlandi, internet kelganda bazaga yuboriladi.`:`Tayyor: ${t} ta uskuna turida ${q} ta qism qo'shildi, ${z} ta qismning joyi yozildi.`);
       }catch(z){say2(z&&z.code==='ziddiyat'?"Shu payt boshqa xodim ro'yxatni o'zgartirdi. Qayta bosing, qolgani qo'shiladi.":"Qo'shib bo'lmadi. Internetni tekshirib, qayta bosing.");}finally{$('shQ').disabled=false;}
     };
     /* chizmalar: har fayl alohida yuboriladi, uzilsa qayta bosilganda yuklangani o'tkazib yuboriladi */
