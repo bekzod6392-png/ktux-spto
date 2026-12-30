@@ -38,7 +38,7 @@ button:focus-visible,input:focus-visible+span,h2:focus-visible{outline:3px solid
 #adm label.fl{display:block;border:2px solid var(--line);border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;text-align:center}#adm label.fl input{position:absolute;opacity:0;width:1px}#adm label.fl:focus-within{outline:3px solid #1769d1}
 </style>
 <main id="gate"><div class="ybar"><div class="in" style="padding-block:0"><h1>KTUX test mashqi</h1></div></div><div class="in"><p id="gt" role="status">Tekshirilmoqda…</p>
-<form id="gf" hidden><label>Familiya, ism<input id="gi" maxlength="60" autocomplete="name" required></label><label>Lavozim<select id="gl"></select></label><button class="go" id="gs">So‘rov yuborish</button></form>
+<form id="gf" hidden><label>Familiya, ism<input id="gi" maxlength="60" autocomplete="name" required></label><label>Kasb yoki lavozim<select id="gl"></select></label><button class="go" id="gs">So‘rov yuborish</button></form>
 <button class="go" id="gr" hidden>Qayta tekshirish</button><a class="go" id="ga" href="https://t.me/ktux_bot/test" hidden>Telegramda ochish</a></div></main>
 <main id="adm" hidden><div class="ybar"><div class="in" style="padding-block:0"><h1 id="ah" tabindex="-1">Kirish ruxsatlari</h1></div></div><div class="in"><p id="am" role="status"></p><div id="al"></div>
 <h2>Savollar</h2><p class="note" id="av"></p><label class="fl"><input type="file" id="af">Savollar faylini yuklash</label><p><button id="ab">Testga qaytish</button></p></div></main>
@@ -107,7 +107,7 @@ const opt=(k,v,t,s)=>`<label><input type="radio" name="${k}" id="${k}-${v}" valu
 const missOf=()=>S.miss[S.sel.r].filter(n=>get(S.sel.r,n).l===S.sel.d);
 function home(){
   const {r,d}=S.sel;
-  $('fr').innerHTML=Object.keys(ROLE).map(k=>opt('r',k,ROLE[k],D[k].length+' ta savol')).join('');
+  $('fr').innerHTML=Object.keys(ROLE).filter(k=>D[k]).map(k=>opt('r',k,ROLE[k],D[k].length+' ta savol')).join('');
   $('fd').innerHTML=LV.map((t,i)=>opt('d',i,t,pool(r,i).length+' ta'+(S.best[r+i]!=null?`<br>eng yaxshi: ${S.best[r+i]}%`:''))).join('');
   $('fn').innerHTML=opt('n','10','10 ta')+opt('n','20','20 ta')+opt('n','all','Hammasi',pool(r,d).length+' ta');
   $('fm').innerHTML=opt('m','mashq','Mashq','Javob darhol ko‘rinadi')+opt('m','imtihon','Imtihon','Natija oxirida chiqadi');
@@ -193,7 +193,7 @@ function gate(m,k){$('gt').textContent=m;$('gf').hidden=k!=='f';$('gr').hidden=k
 function ochil(o){
   ME=o;
   if(o.hol!=='ok'){kesh=null;try{localStorage.removeItem(QK)}catch(e){}D=null;
-    if(o.hol==='yoq')return gate('Test faqat tasdiqlangan ishchilar uchun. Ma’lumotingizni yozib, so‘rov yuboring.','f');
+    if(o.hol==='yoq')return gate('Test faqat tasdiqlangan ishchilar uchun. Ma’lumotingizni yozib, so‘rov yuboring. Ishchilarga faqat shu yerda belgilagan kasbi bo‘yicha test ochiladi, shuning uchun kasbingizni to‘g‘ri tanlang.','f');
     if(o.hol==='kut')return gate(`${o.ism}, so‘rovingiz yuborildi. KTUX rahbariga ayting, tasdiqlagach test ochiladi.`,'r');
     return gate('Sizga test yopilgan. Savolingiz bo‘lsa, KTUX rahbariga murojaat qiling.','r')}
   if(o.d){kesh={v:o.v,d:JSON.parse(o.d)};try{localStorage.setItem(QK,JSON.stringify(kesh))}catch(e){}}
@@ -202,7 +202,7 @@ function ochil(o){
   /* savollar yangilangan bo'lsa, eski raqamlar ortiqcha qolmasin */
   const bor=(r,n)=>D[r]&&n>0&&n<=D[r].length;for(const r in ROLE)S.miss[r]=S.miss[r].filter(n=>bor(r,n));
   if(S.cur&&(S.cur.v||o.v)!==o.v)S.cur=null;
-  const p=(T.initDataUnsafe||{}).start_param;if(ROLE[p])S.sel.r=p;else if(o.lav&&!S.tan)S.sel.r=o.lav;S.tan=1;save();
+  const p=(T.initDataUnsafe||{}).start_param;if(D[p])S.sel.r=p;else if(D[o.lav]&&!S.tan)S.sel.r=o.lav;if(!D[S.sel.r])S.sel.r=Object.keys(D)[0];S.tan=1;if(S.cur&&!D[S.cur.r])S.cur=null;save();
   $('adb').hidden=!o.ega;$('adb').textContent='Kirish ruxsatlari'+(o.kut?` (${o.kut} ta yangi so‘rov)`:'');home();yubor();
 }
 async function tek(){gate('Tekshirilmoqda…');try{ochil(await call({a:'tkir',v:kesh?kesh.v:''}))}catch(e){gate(e.message||e,'r')}}
