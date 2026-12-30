@@ -711,11 +711,11 @@ const UCH={'1tys':'1-TYS','2tys':'2-TYS','3tys':'3-TYS','4tys':'4-TYS',nqmk:'NQM
 const UO=Object.keys(UCH);
 const ACTU=['1tys','vx','3tys','4tys'];
 const YKU=ACTU.concat(['2tys','nqmk','ktux','se','scb','tyk']);
-const ROLES={elektromexanik:'Elektromexanik',muhandis:`Muhandis-mexanik (YKK nazorati)`,ishchi:'Elektromantyor, chilangar'};
+const ROLES={elektromexanik:'Elektromexanik',muhandis:`Muhandis-mexanik (YKK nazorati)`,rahbar:`Boshliq va o'rinbosari (hammasini ko'radi)`,ishchi:'Elektromantyor, chilangar'};
 const PVN=Object.assign({},ROLES,{kuzatuvchi:"Kuzatuvchi (faqat ko'rish)"});
 const TABN={esl:'Eslatmalar',yil:'Yillik ROT',rot:'Oylik ROT',holat:`Ta'mir holati`,hj:'Hisobotlar',ti:`Inventar raqami bo'yicha TMB`,tas:'Tasdiqlash',tmb:'TMB sarflash normasi',tmk:`TMB me'yorlarini yuklash`,ykk:`QTK va TTK ko'riklari`,eq:'Ehtiyot qismlar',shv:'Shaxsiy himoya vositalari',ish:`Ishchilar ro'yxati`,sin:'Bilimlar sinovi',smena:'Smena',graf:'Ish grafigi',set:'Sozlamalar'};
 const EL=['esl','yil','rot','holat','hj','ti','tas','tmb','tmk','ykk','eq','shv','ish','sin','smena','graf'];
-const TABS={admin:EL.concat(['set']),elektromexanik:EL,muhandis:['esl','ykk','yil','rot','holat','hj','ti','tmb','eq','shv','ish','sin','smena','graf'],ishchi:['eq','ti'],kuzatuvchi:['eq','ykk']};
+const TABS={admin:EL.concat(['set']),elektromexanik:EL,muhandis:['esl','ykk','yil','rot','holat','hj','ti','tmb','eq','shv','ish','sin','smena','graf'],rahbar:EL.filter(t=>t!=='tmk'),ishchi:['eq','ti'],kuzatuvchi:['eq','ykk']};
 /* Bilimlar sinovi turlari: ishchi/<id>.sin[tur] = {o: oxirgi topshirgan sanasi, k: keyingi (reja) sanasi} */
 const SIN={ykk:'YKKTUXIQ',el:'IEQTFQ va IEQFXQ',mm:'MM va XT',st:'Stropolchi kasbi'},sinL=x=>Object.keys(SIN).filter(k=>x&&x.sin&&x.sin[k]);
 const BOL={gsm:'GSM',mex:'Mexanik qism',el:'Elektr qismi'};
@@ -804,7 +804,10 @@ function ykAlerts(lim){const cm=confirmedMap(),out=[],td=todayS();ykAU().forEach
 let chain=Promise.resolve();
 function errMsg(e){const c=e&&e.code;if(c==='ziddiyat')return `Bu yozuvni shu payt boshqa xodim o'zgartirdi. Yangi holati ochildi, kerak bo'lsa qayta kiriting.`;if(c==='invalid_argument')return `Bu amalga ruxsatingiz yo'q yoki ma'lumot noto'g'ri.`;if(c==='quota_exceeded')return `Xotira to'lgan. Ilova egasiga xabar bering.`;if(c==='resource_exhausted')return `Juda tez-tez. Biroz kutib, qayta urining.`;return `Saqlab bo'lmadi. Aloqani tekshirib, qayta urining.`;}
 function dbw(fn,okMsg){chain=chain.then(()=>Promise.resolve().then(fn).then(()=>{if(okMsg)toast(okMsg+(window.KTUX_LOKAL&&KTUX_LOKAL.navbat()?` Internet kelganda umumiy bazaga yuboriladi.`:''),'ok');return true;},e=>{toast(errMsg(e),'bad');return false;}));return chain;}
-function saveDoc(col,id,mut,okMsg){const cur=S[col]&&S[col][id]?clone(S[col][id]):{};mut(cur);return dbw(()=>db.doc(col+'/'+id).set(cur),okMsg);}
+/* Rahbar bazada role:'muhandis', rahbar:true bo'lib turadi: umumiy baza kodi hamma ma'lumotni o'qishga shu rol bilan ruxsat beradi. Ilovada u alohida, faqat ko'radigan rol. */
+function memIn(m){if(m&&m.rahbar)m.role='rahbar';return m;}
+function memOut(m){if(m.role==='rahbar'){m.role='muhandis';m.rahbar=true;}else delete m.rahbar;return m;}
+function saveDoc(col,id,mut,okMsg){const cur=S[col]&&S[col][id]?clone(S[col][id]):{};mut(cur);if(col==='members')memOut(cur);return dbw(()=>db.doc(col+'/'+id).set(cur),okMsg);}
 function saveEq(id,mut,ok){const cur=clone(S.eq[id]||{});mut(cur);return dbw(()=>db.doc('eqtypes/'+id).set(cur),ok);}
 function toast(m,k){const t=$('toast');t.textContent=m;t.className='show '+(k||'');clearTimeout(toast.t);toast.t=setTimeout(()=>{t.className='';},4500);}
 
@@ -1442,11 +1445,11 @@ function wBlock(ks,ad){
 }
 /* ---------- Tasdiqlash ---------- */
 function vTas(){
-  if(!S.isAdmin)return empty(`Bu oyna faqat elektromexanik uchun.`);
+  const ad=S.isAdmin;if(!ad&&effRole()!=='rahbar')return empty(`Bu oyna faqat elektromexanik uchun.`);
   const l=pendW(),ix=invIndex2(),by={};Object.keys(ix).forEach(k=>{by[invKey(ix[k].inv)]=ix[k];});
   if(!l.length)return empty(`Tasdiq kutayotgan yozuv yo'q.`);
   const wh=p=>{const id=p.k.slice(2);if(p.k[0]==='t')return esc(S.eq[id]?etName(id):'Uskuna turi');const x=by[id];return x?`${esc(x.nom)}<br><span class="inv">${esc(dI(x.inv))} · ${esc(UCH[x.uId]||'')}</span>`:esc(id);};
-  return `<section class="card"><h2>Tasdiq kutmoqda: ${l.length} ta</h2><div class="row2" style="margin:8px 0">${S.confirm==='apAll'?`<button class="btn" data-act="apAll">Ha, ${l.length} tasini tasdiqlash</button><button class="btn ghost" data-act="noConf">Yo'q</button>`:`<button class="btn ghost" data-act="apAllAsk">Hammasini tasdiqlash</button>`}</div>${l.map(p=>`<div class="alert"><span><b>${esc(p.nom)}</b>${p.soni?`, ${esc(p.soni)} ${esc(p.birlik)}`:''} <span class="pill gray">${p.b?'TMB: '+esc(BOL[p.b]):'Ehtiyot qism'}</span><br>${wh(p)}<br><span class="muted">${esc(mName(p.uid))}${p.izoh?'. '+esc(p.izoh):''}</span></span><span class="row2">${wActs(p)}</span></div>`).join('')}</section>`;
+  return `<section class="card"><h2>Tasdiq kutmoqda: ${l.length} ta</h2><div class="row2" style="margin:8px 0">${!ad?'':S.confirm==='apAll'?`<button class="btn" data-act="apAll">Ha, ${l.length} tasini tasdiqlash</button><button class="btn ghost" data-act="noConf">Yo'q</button>`:`<button class="btn ghost" data-act="apAllAsk">Hammasini tasdiqlash</button>`}</div>${l.map(p=>`<div class="alert"><span><b>${esc(p.nom)}</b>${p.soni?`, ${esc(p.soni)} ${esc(p.birlik)}`:''} <span class="pill gray">${p.b?'TMB: '+esc(BOL[p.b]):'Ehtiyot qism'}</span><br>${wh(p)}<br><span class="muted">${esc(mName(p.uid))}${p.izoh?'. '+esc(p.izoh):''}</span></span><span class="row2">${wActs(p)}</span></div>`).join('')}</section>`;
 }
 /* ---------- Inventar raqami bo'yicha TMB ---------- */
 function vTi(){
@@ -1654,7 +1657,7 @@ function vEq(){
 }
 
 /* ---------- Sozlamalar ---------- */
-function rqRole(k){const g=S.draft['rol_'+k];if(g)return g;const l=String((S.requests[k]||{}).lavozim||'').toLowerCase();return /ele[ck]tro\s*-?mex/.test(l)?'elektromexanik':/mu[hx]andis/.test(l)?'muhandis':'ishchi';}
+function rqRole(k){const g=S.draft['rol_'+k];if(g)return g;const l=String((S.requests[k]||{}).lavozim||'').toLowerCase();return /bosh?li[gq]|rahbar|nachalnik|начальник|бошли[ғқ]/.test(l)?'rahbar':/ele[ck]tro\s*-?mex/.test(l)?'elektromexanik':/mu[hx]andis/.test(l)?'muhandis':'ishchi';}
 function demoIds(){return Object.keys(S.members).filter(k=>S.members[k].demo);}
 function rqDemo(k){const g=S.draft['dm_'+k];if(g!=null)return demoIds().indexOf(g)>=0?g:'';const r=S.requests[k]||{},n=s=>String(s||'').trim().toLowerCase();return demoIds().filter(x=>n(S.members[x].familiya)===n(r.familiya))[0]||'';}
 /* Namuna yozuvdagi ishlarni haqiqiy hisobga o'tkazadi; namuna yozuv eng oxirida o'chiriladi */
@@ -1673,7 +1676,7 @@ async function approve(id,old,m){
     if(S.members[old].sm)m.sm=S.members[old].sm;
     {const im=clone(S.hujjat.imzo||{});let ch=false;[im.em,(im.f5||{}).em].forEach(o=>{if(o&&o[old]!=null){if(o[id]==null)o[id]=o[old];delete o[old];ch=true;}});if(ch)await db.doc('hujjat/imzo').set(im);}
   }
-  await db.doc('members/'+id).set(m);
+  await db.doc('members/'+id).set(memOut(m));
   if(old){await db.doc('members/'+old).delete();for(const c of ['docs','sel','ykk','conf'])if(S[c][old])await db.doc(c+'/'+old).delete();}
 }
 function vSet(){
@@ -1691,8 +1694,8 @@ function vSet(){
   Object.keys(S.members).sort((a,b)=>mName(a).localeCompare(mName(b),'uz')).forEach(k=>{const m=S.members[k];
     h+=`<tr><td>${esc(m.familiya)} ${esc(m.ism)}${m.demo?` <span class="pill gray">hisobi ulanmagan</span>`:''}</td><td><input id="ml_${esc(k)}" data-chg="mLav" data-id="${esc(k)}" value="${esc(m.lavozim)}" style="min-width:150px"></td><td><select data-chg="mRol" data-id="${esc(k)}" id="mr_${esc(k)}">${Object.keys(ROLES).map(x=>`<option value="${x}"${m.role===x?' selected':''}>${ROLES[x]}</option>`).join('')}</select>${m.role==='elektromexanik'?`<select data-chg="mSm" data-id="${esc(k)}" id="ms_${esc(k)}" aria-label="Smena" style="margin-top:6px"><option value="">Smena belgilanmagan</option>${Object.keys(SMN).map(x=>`<option value="${x}"${m.sm===x?' selected':''}>${SMN[x]}</option>`).join('')}</select>`:''}</td><td>${m.status==='ok'?`<span class="pill ok">Tasdiqlangan</span>`:`<span class="pill late">Rad etilgan</span>`}</td><td>${m.demo&&!S.members[S.me.id]?(S.confirm==='iam:'+k?`<button class="btn sm" data-act="iam" data-id="${esc(k)}">Ha, bu men</button> <button class="btn ghost sm" data-act="noConf">Yo'q</button> `:`<button class="btn sm" data-act="iamAsk" data-id="${esc(k)}">Bu men</button> `):''}${S.confirm==='mm:'+k?`<button class="btn warn sm" data-act="mDel" data-id="${esc(k)}">Ha, olib tashlash</button> <button class="btn ghost sm" data-act="noConf">Yo'q</button>`:`<button class="btn ghost sm" data-act="mAsk" data-id="${esc(k)}">Olib tashlash</button>`}</td></tr>`;});
   h+=`</tbody></table></div></section>`;
-  if(window.KTUX_LOKAL&&KTUX_LOKAL.umumiy)h+=`<section class="card"><h2>Kirish huquqi</h2><p>Hamkasbingiz <b>@ktux_bot</b> da <b>KTUX</b> tugmasini bosib, ism, familiya va lavozimini yozadi. So'rovi shu yerda chiqadi, lavozimini tekshirib tasdiqlaysiz.</p><p><b>Elektromexanik:</b> hamma jadvallarni yuklaydi va tahrirlaydi, elektromantyor va chilangar kiritganini tasdiqlaydi.</p><p><b>Muhandis-mexanik:</b> hamma oynani ko'radi, QTK va TTK o'tkazilganini tasdiqlaydi.</p><p><b>Elektromantyor va chilangar:</b> ehtiyot qism va TMB kiritadi.</p><p class="muted">Tasdiqlanmagan odam hech qanday ma'lumotni ko'rmaydi. Botdagi savol-javob ruxsati alohida beriladi.</p></section>`;
-  else h+=`<section class="card"><h2>Kirish huquqi</h2><p>Quyidagilarni «Share» orqali <b>Редактор</b> darajasida taklif qiling. Ular ilovani ochib, ism va lavozimini yozadi, siz shu yerda tasdiqlaysiz.</p><p><b>Elektromexanik:</b> hamma jadvallarni yuklaydi va tahrirlaydi, elektromantyor va chilangar kiritganini tasdiqlaydi.</p><p><b>Muhandis-mexanik:</b> hamma oynani ko'radi, QTK va TTK o'tkazilganini tasdiqlaydi.</p><p><b>Elektromantyor va chilangar:</b> ehtiyot qism va TMB kiritadi.</p><p><b>Boshqa hamkasblar:</b> <b>Наблюдатель</b> (faqat ko'rish) darajasida taklif qiling. Ular Ehtiyot qismlar va QTK, TTK ko'riklarini ko'radi, ro'yxatdan o'tishi shart emas.</p><p class="muted">Редактор darajasini faqat ishonchli xodimga bering: u Claude'da sahifaning o'zini (kodini) ham tahrirlay oladi.</p></section>`;
+  if(window.KTUX_LOKAL&&KTUX_LOKAL.umumiy)h+=`<section class="card"><h2>Kirish huquqi</h2><p>Hamkasbingiz <b>@ktux_bot</b> da <b>KTUX</b> tugmasini bosib, ism, familiya va lavozimini yozadi. So'rovi shu yerda chiqadi, lavozimini tekshirib tasdiqlaysiz.</p><p><b>Elektromexanik:</b> hamma jadvallarni yuklaydi va tahrirlaydi, elektromantyor va chilangar kiritganini tasdiqlaydi.</p><p><b>Muhandis-mexanik:</b> hamma oynani ko'radi, QTK va TTK o'tkazilganini tasdiqlaydi.</p><p><b>Boshliq va o'rinbosari:</b> hamma oynani ko'radi, hech narsani o'zgartirmaydi.</p><p><b>Elektromantyor va chilangar:</b> ehtiyot qism va TMB kiritadi.</p><p class="muted">Tasdiqlanmagan odam hech qanday ma'lumotni ko'rmaydi. Botdagi savol-javob ruxsati alohida beriladi.</p></section>`;
+  else h+=`<section class="card"><h2>Kirish huquqi</h2><p>Quyidagilarni «Share» orqali <b>Редактор</b> darajasida taklif qiling. Ular ilovani ochib, ism va lavozimini yozadi, siz shu yerda tasdiqlaysiz.</p><p><b>Elektromexanik:</b> hamma jadvallarni yuklaydi va tahrirlaydi, elektromantyor va chilangar kiritganini tasdiqlaydi.</p><p><b>Muhandis-mexanik:</b> hamma oynani ko'radi, QTK va TTK o'tkazilganini tasdiqlaydi.</p><p><b>Boshliq va o'rinbosari:</b> hamma oynani ko'radi, hech narsani o'zgartirmaydi.</p><p><b>Elektromantyor va chilangar:</b> ehtiyot qism va TMB kiritadi.</p><p><b>Boshqa hamkasblar:</b> <b>Наблюдатель</b> (faqat ko'rish) darajasida taklif qiling. Ular Ehtiyot qismlar va QTK, TTK ko'riklarini ko'radi, ro'yxatdan o'tishi shart emas.</p><p class="muted">Редактор darajasini faqat ishonchli xodimga bering: u Claude'da sahifaning o'zini (kodini) ham tahrirlay oladi.</p></section>`;
   return h;
 }
 
@@ -2118,7 +2121,7 @@ function subReq(){
 function subscribe(){
   subReq();
   const on=(name,key)=>db.collection(name).onSnapshot(snap=>{
-    const o={};snap.docs.forEach(d=>{o[d.id]=d.data();});if(key==='hujjat')Object.assign(o,S.hjL);S[key]=o;if(!snap.metadata.fromCache)S.ready[key==='planDb'?'plan':key]=true;
+    const o={};snap.docs.forEach(d=>{o[d.id]=key==='members'?memIn(Object.assign({},d.data())):d.data();});if(key==='hujjat')Object.assign(o,S.hjL);S[key]=o;if(!snap.metadata.fromCache)S.ready[key==='planDb'?'plan':key]=true;
     if(key==='planDb'||key==='eqDb')rebuild();if(key==='norms')reNorm();
     renderSoon();},err=>{if(name==='ishchi'||name==='hujjat')return;S.err=(err&&err.code)||'xato';renderSoon();});
   COLS.forEach(c=>on(c[0],c[1]));
