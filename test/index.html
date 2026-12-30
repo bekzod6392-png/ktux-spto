@@ -34,7 +34,7 @@ button:focus-visible,input:focus-visible+span,h2:focus-visible{outline:3px solid
 #gate input,#gate select{display:block;width:100%;font:inherit;font-weight:400;color:inherit;background:var(--bg);border:2px solid var(--mut);border-radius:10px;min-height:50px;padding:10px 13px;margin-top:6px}
 #gate input:focus-visible,#gate select:focus-visible{outline:3px solid #1769d1;outline-offset:2px}
 #gate button,#gate a.go{width:100%;display:block;text-align:center;text-decoration:none;border-radius:10px;padding:12px 16px}
-#adm h2{font-size:26px;margin:22px 0 4px}#al article{border-top:2px solid var(--line);padding:14px 0}#al p{margin:0 0 8px}#al b{font-size:18px}
+#adm h2{font-size:26px;margin:22px 0 4px}#al article{border-top:2px solid var(--line);padding:14px 0}#al p{margin:0 0 8px}#al b{font-size:18px}#al ul{margin:0 0 12px;padding-left:20px}#al li{margin:0 0 6px}
 #adm label.fl{display:block;border:2px solid var(--line);border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;text-align:center}#adm label.fl input{position:absolute;opacity:0;width:1px}#adm label.fl:focus-within{outline:3px solid #1769d1}
 </style>
 <main id="gate"><div class="ybar"><div class="in" style="padding-block:0"><h1>KTUX test mashqi</h1></div></div><div class="in"><p id="gt" role="status">Tekshirilmoqda…</p>
@@ -61,7 +61,7 @@ button:focus-visible,input:focus-visible+span,h2:focus-visible{outline:3px solid
 <fieldset><legend>Savollar soni</legend><div class="op d" id="fn"></div></fieldset>
 <fieldset><legend>Rejim</legend><div class="op m" id="fm"></div></fieldset>
 <div id="acts"><button class="go" id="start">Testni boshlash</button><button type="button" id="cont" hidden></button><button type="button" id="mist" hidden></button><button type="button" id="adb" hidden></button></div>
-<p class="note">Natija va xatolaringiz faqat shu qurilmada saqlanadi.</p>
+<p class="note">Qaysi testni yechganingiz va natijangiz KTUX rahbariga ko‘rinadi. Xatolaringiz ro‘yxati faqat shu qurilmada saqlanadi.</p>
 </form></main>
 <style>
 #bar{background:var(--y);color:var(--yi);padding:12px 0 0;position:sticky;top:0;z-index:2}
@@ -159,6 +159,7 @@ let last=null;
 function finish(){
   const c=S.cur,g=c.q.filter(q=>right(c,q)).length,p=Math.round(100*g/c.q.length);
   if(c.m==='imtihon')c.q.forEach(q=>mark(c,q));
+  if(!c.rep&&c.k)yoz(c,g);
   if(!c.rep){const k=c.r+c.d;S.best[k]=Math.max(S.best[k]||0,p)}
   S.cur=null;last=c;save();
   $('pct').textContent=p+'%';$('rs').textContent=`${c.q.length} tadan ${g} tasi to‘g‘ri. ${ROLE[c.r]}, ${LV[c.d].toLowerCase()} daraja.`;
@@ -168,7 +169,7 @@ function finish(){
 }
 const repeat=ids=>{begin(mix(ids),'mashq');S.cur.rep=1;save()};
 $('f').addEventListener('change',e=>{const t=e.target;S.sel[t.name]=t.name==='d'?+t.value:t.value;save();const y=scrollY,id=t.id;home();scrollTo(0,y);$(id).focus({preventScroll:true})});
-$('f').addEventListener('submit',e=>{e.preventDefault();begin(pick())});
+$('f').addEventListener('submit',e=>{e.preventDefault();begin(pick());S.cur.k=Date.now();yoz(S.cur,null)});
 $('cont').onclick=()=>draw(1);$('mist').onclick=()=>repeat(missOf());
 $('ops').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)choose(+b.dataset.o)};
 $('prev').onclick=()=>{$('next').onclick=next;S.cur.i--;save();draw(1);scrollTo(0,0)};
@@ -197,24 +198,32 @@ function ochil(o){
     return gate('Sizga test yopilgan. Savolingiz bo‘lsa, KTUX rahbariga murojaat qiling.','r')}
   if(o.d){kesh={v:o.v,d:JSON.parse(o.d)};try{localStorage.setItem(QK,JSON.stringify(kesh))}catch(e){}}
   if(!o.v){if(o.ega)return adm();return gate('Savollar hali yuklanmagan. Birozdan keyin qayta oching.','r')}
-  D=kesh.d;
+  D=kesh.d;if(o.ega)S.yub=[];
   /* savollar yangilangan bo'lsa, eski raqamlar ortiqcha qolmasin */
   const bor=(r,n)=>D[r]&&n>0&&n<=D[r].length;for(const r in ROLE)S.miss[r]=S.miss[r].filter(n=>bor(r,n));
   if(S.cur&&(S.cur.v||o.v)!==o.v)S.cur=null;
   const p=(T.initDataUnsafe||{}).start_param;if(ROLE[p])S.sel.r=p;else if(o.lav&&!S.tan)S.sel.r=o.lav;S.tan=1;save();
-  $('adb').hidden=!o.ega;$('adb').textContent='Kirish ruxsatlari'+(o.kut?` (${o.kut} ta yangi so‘rov)`:'');home();
+  $('adb').hidden=!o.ega;$('adb').textContent='Kirish ruxsatlari'+(o.kut?` (${o.kut} ta yangi so‘rov)`:'');home();yubor();
 }
 async function tek(){gate('Tekshirilmoqda…');try{ochil(await call({a:'tkir',v:kesh?kesh.v:''}))}catch(e){gate(e.message||e,'r')}}
 $('gr').onclick=tek;
 $('gl').innerHTML=Object.keys(ROLE).map(k=>`<option value="${k}">${ROLE[k]}</option>`).join('');{const p=T&&(T.initDataUnsafe||{}).start_param;if(ROLE[p])$('gl').value=p}
 $('gf').onsubmit=async e=>{e.preventDefault();const b=$('gs');b.disabled=true;$('gt').textContent='Yuborilmoqda…';
   try{ochil(await call({a:'tsor',ism:$('gi').value,lav:$('gl').value},1))}catch(x){gate(x.message||x,'f')}b.disabled=false};
+/* yechilgan testlar: internet bo'lmasa, navbatda turadi */
+let ketyapti=0;
+function yoz(c,o){if(ME.ega)return;S.yub=(S.yub||[]).filter(x=>x.k!==c.k).concat({k:c.k,r:c.r,l:c.d,m:c.m==='imtihon'?1:0,n:c.q.length,o}).slice(-10);save();yubor()}
+async function yubor(){
+  if(ketyapti||!(S.yub||[]).length)return;ketyapti=1;
+  try{while(S.yub.length){const e=S.yub[0];let r;try{r=await call({a:'tish',e},1)}catch(x){if(/Internet/.test(x))break}S.yub=S.yub.filter(x=>x!==e);save()}}finally{ketyapti=0}
+}
 /* egasi oynasi */
-const HL=[['kut','Yangi so‘rovlar'],['ok','Ruxsat berilgan'],['rad','Yopilgan']];
+const HL=[['kut','Yangi so‘rovlar'],['ok','Ruxsat berilgan'],['ktux','KTUX ilovasidagi xodimlar'],['rad','Yopilgan']];
 function royxat(l){
   ME.kut=l.filter(x=>x.st==='kut').length;$('adb').textContent='Kirish ruxsatlari'+(ME.kut?` (${ME.kut} ta yangi so‘rov)`:'');
+  const ish=x=>(x.y||[]).length?`<p>Tanlagan testlari:</p><ul>`+x.y.map(e=>`<li>${esc(ROLE[e.r]||'')}, ${LV[e.l].toLowerCase()}, ${e.m?'imtihon':'mashq'}: ${e.o==null?`${e.n} ta savol, tugatmagan`:`${e.n} tadan ${e.o} tasi to‘g‘ri (${Math.round(100*e.o/e.n)}%)`}<br><span class="note">${new Date(e.t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span></li>`).join('')+'</ul>':x.st==='kut'?'':'<p class="note">Hali test tanlamagan.</p>';
   const bt=(x,s,t,c)=>`<button data-id="${esc(x.id)}" data-s="${s}" class="${c||''}">${t}</button>`;
-  $('al').innerHTML=HL.map(([h,t])=>{const a=l.filter(x=>x.st===h);return a.length?`<h2>${t} (${a.length})</h2>`+a.map(x=>`<article><p><b>${esc(x.ism)}</b><br>${esc(ROLE[x.lav]||'')}<br><span class="note">Telegramda: ${esc(x.nm||'nomsiz')}, ID ${esc(x.id)}</span></p><div class="row">${h==='ok'?bt(x,'rad','Kirishni yopish'):bt(x,'ok','Ruxsat berish','go')+(h==='kut'?bt(x,'rad','Rad etish'):bt(x,'del','Ro‘yxatdan o‘chirish'))}</div></article>`).join(''):''}).join('')||'<p>Hali hech kim so‘rov yubormagan.</p>';
+  $('al').innerHTML=HL.map(([h,t])=>{const a=l.filter(x=>x.st===h);return a.length?`<h2>${t} (${a.length})</h2>`+a.map(x=>`<article><p><b>${esc(x.ism||x.nm||'Nomsiz')}</b><br>${x.lav?esc(ROLE[x.lav]||'')+'<br>':''}<span class="note">Telegramda: ${esc(x.nm||'nomsiz')}, ID ${esc(x.id)}</span></p>${ish(x)}<div class="row">${h==='ktux'?'':h==='ok'?bt(x,'rad','Kirishni yopish'):bt(x,'ok','Ruxsat berish','go')+(h==='kut'?bt(x,'rad','Rad etish'):bt(x,'del','Ro‘yxatdan o‘chirish'))}</div></article>`).join(''):''}).join('')||'<p>Hali hech kim so‘rov yubormagan.</p>';
 }
 async function amal(q,m){$('am').textContent=m;$('al').inert=true;try{const r=await call(q);$('am').textContent='';return r}catch(e){$('am').textContent=e.message||e}finally{$('al').inert=false}}
 async function adm(){show('adm');$('av').textContent=D?`Bazada ${Object.values(D).reduce((s,x)=>s+x.length,0)} ta savol bor.`:'Savollar hali yuklanmagan. “KTUX test savollari.json” faylini tanlang.';$('ab').hidden=!D;$('ah').focus({preventScroll:true});
