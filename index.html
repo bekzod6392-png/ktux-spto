@@ -351,16 +351,28 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   }
   if(SH)document.addEventListener('DOMContentLoaded',()=>{
     const f=document.createElement('footer');f.className='wrap';f.id='lokal';f.style.cssText='padding-top:8px;padding-bottom:32px';
-    f.innerHTML=`<section class="card"><h2>Umumiy baza</h2><p class="muted" id="shH" role="status">Ulanmoqda…</p><div class="row2" style="margin-top:10px"><button type="button" class="btn ghost" id="shY">Yangilash</button><button type="button" class="btn ghost" id="lkOut" hidden>Nusxani yuklab olish</button><button type="button" class="btn ghost" id="shC" hidden>Chizmalarni fayldan yuklash</button><input type="file" id="shCF" accept=".json,application/json" hidden></div><div id="shS" hidden><p style="margin:14px 0 8px">Umumiy baza hali bo'sh. Ma'lumotni bir marta yuklang, keyin uni hamma hamkasblar ko'radi.</p><div class="row2"><button type="button" class="btn" id="shT">Shu telefondagi ma'lumotni yuklash</button><button type="button" class="btn ghost" id="lkIn">Fayldan yuklash</button><input type="file" id="lkF" accept=".json,application/json" hidden></div></div><p id="lkM" role="status"></p></section>`;
+    f.innerHTML=`<section class="card"><h2>Umumiy baza</h2><p class="muted" id="shH" role="status">Ulanmoqda…</p><div class="row2" style="margin-top:10px"><button type="button" class="btn ghost" id="shY">Yangilash</button><button type="button" class="btn ghost" id="lkOut" hidden>Nusxani yuklab olish</button><button type="button" class="btn ghost" id="shC" hidden>Chizmalarni fayldan yuklash</button><input type="file" id="shCF" accept=".json,application/json" hidden><button type="button" class="btn ghost" id="shQ" hidden>Ehtiyot qismlarni fayldan qo'shish</button><input type="file" id="shQF" accept=".json,application/json" hidden></div><div id="shS" hidden><p style="margin:14px 0 8px">Umumiy baza hali bo'sh. Ma'lumotni bir marta yuklang, keyin uni hamma hamkasblar ko'radi.</p><div class="row2"><button type="button" class="btn" id="shT">Shu telefondagi ma'lumotni yuklash</button><button type="button" class="btn ghost" id="lkIn">Fayldan yuklash</button><input type="file" id="lkF" accept=".json,application/json" hidden></div></div><p id="lkM" role="status"></p></section>`;
     document.querySelector('main').after(f);const $=i=>document.getElementById(i);
     korsat=()=>{const n=M.out.length,v=vaqt?new Date(vaqt).toTimeString().slice(0,5):'';
       $('shH').textContent=(holat?holat+' ':v?`Ulangan. Oxirgi yangilanish: ${v}.`:'Ulanmoqda…')+(n?` Yuborilmagan o'zgarish: ${n} ta, internet kelganda o'zi yuboriladi.`:'');
-      const eg=M.rol==='egasi';$('lkOut').hidden=!eg;$('shC').hidden=!(eg&&Object.keys(mem).some(k=>k.startsWith('plan/')));$('shS').hidden=!(eg&&vaqt&&!Object.keys(mem).some(k=>k.startsWith('plan/')));};
+      const eg=M.rol==='egasi';$('lkOut').hidden=!eg;$('shC').hidden=$('shQ').hidden=!(eg&&Object.keys(mem).some(k=>k.startsWith('plan/')));$('shS').hidden=!(eg&&vaqt&&!Object.keys(mem).some(k=>k.startsWith('plan/')));};
     const xt=e=>say2(e&&e.srv?XATO[e.srv]||'Bazaga yozib bo\'lmadi ('+e.srv+').':"Yuklab bo'lmadi. Internetni tekshirib, qayta bosing: yuklangani takrorlanmaydi.");
     const run=async g=>{$('shT').disabled=$('lkIn').disabled=true;try{let o;try{o=await g();if(!o.docs||!Object.keys(o.docs).some(k=>k.startsWith('plan/')))throw 0;}catch(e){say2("Bu yerda ROT ma'lumoti topilmadi. Fayldan yuklab ko'ring.");return;}await shSeed(o);}catch(e){xt(e);}finally{$('shT').disabled=$('lkIn').disabled=false;}};
     $('shY').onclick=()=>sync().catch(()=>{});$('shT').onclick=()=>run(eskiBaza);$('lkIn').onclick=()=>$('lkF').click();
     $('lkF').onchange=e=>{const x=e.target.files[0];e.target.value='';if(x)run(async()=>JSON.parse(await x.text()));};
-    $('shC').onclick=()=>$('shCF').click();
+    $('shC').onclick=()=>$('shCF').click();$('shQ').onclick=()=>$('shQF').click();
+    /* ehtiyot qismlar: faqat bazada yo'q qismlar qo'shiladi, bori o'zgarmaydi */
+    $('shQF').onchange=async e=>{
+      const x=e.target.files[0];e.target.value='';if(!x)return;$('shQ').disabled=true;say2("Fayl o'qilmoqda…");
+      try{
+        let l;try{l=Object.entries(JSON.parse(await x.text()).docs||{}).filter(([k,v])=>/^eqtypes\/[^/]+$/.test(k)&&v&&Array.isArray(v.parts)&&v.parts.length);if(!l.length)throw 0;}catch(z){say2("Bu faylda ehtiyot qism topilmadi.");return;}
+        await sync().catch(()=>{});let t=0,q=0;const w=[];
+        for(const [k,v] of l){const c=copy(mem[k])||Object.assign({},v,{parts:[],drawings:[]}),b=new Set((c.parts||[]).map(p=>p.nom)),y=v.parts.filter(p=>!b.has(p.nom));if(!y.length)continue;c.parts=(c.parts||[]).concat(y);t++;q+=y.length;w.push(shPut(k,c));}
+        if(!t){say2("Fayldagi hamma qismlar bazada bor.");return;}
+        say2(`Qo'shilmoqda: ${q} ta qism…`);await Promise.all(w);fire('eqtypes');
+        say2(M.out.length?`${q} ta qism telefonda saqlandi, internet kelganda bazaga yuboriladi.`:`Tayyor: ${t} ta uskuna turiga ${q} ta qism qo'shildi.`);
+      }catch(z){say2(z&&z.code==='ziddiyat'?"Shu payt boshqa xodim ro'yxatni o'zgartirdi. Qayta bosing, qolgani qo'shiladi.":"Qo'shib bo'lmadi. Internetni tekshirib, qayta bosing.");}finally{$('shQ').disabled=false;}
+    };
     /* chizmalar: har fayl alohida yuboriladi, uzilsa qayta bosilganda yuklangani o'tkazib yuboriladi */
     $('shCF').onchange=async e=>{
       const x=e.target.files[0];e.target.value='';if(!x)return;$('shC').disabled=true;say2("Fayl o'qilmoqda…");
