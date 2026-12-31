@@ -177,7 +177,7 @@ $('prev').onclick=()=>{$('next').onclick=next;S.cur.i--;save();draw(1);scrollTo(
 $('next').onclick=next;$('quit').onclick=()=>{$('next').onclick=next;home()};
 $('again').onclick=home;$('redo').onclick=()=>{S.sel.r=last.r;if(!DZ(last.r))S.sel.d=last.d;repeat(last.q.filter(q=>!right(last,q)).map(q=>q.n))};
 /* kirish: server Telegram imzosini tekshiradi, savollarni faqat ruxsat berilgan odamga beradi */
-const BAZA='https://script.google.com/macros/s/AKfycbxVW0AxbepuJcIs9sqtIHBciueLZrkpG7fsPThRP53e9wR5fOlnMVw_hQV3j0UWUalv/exec',QK='ktux-test-savol';
+const BAZA='https://script.google.com/macros/s/AKfycbz7A7smmSYjfgJf6DvDZ5hKij-dKQAvf-yCV4DOFJGhiiyRDq_FAx0BdPkmvMeia5tf/exec',QK='ktux-test-savol';
 const T=window.Telegram&&Telegram.WebApp,ini=T&&T.initData||'';let tok='',ME={},kesh=null;
 try{kesh=JSON.parse(localStorage.getItem(QK))}catch(e){}
 const XT={kirish:'Telegram hisobingiz tasdiqlanmadi. Testni yopib, havolani qayta bosing.',eskirgan:'Kirish muddati tugadi. Testni yopib, havolani qayta bosing.',telegram:'Telegram ilovangiz eskirgan. Uni yangilab, qayta oching.',ruxsat:'Test hozircha yopiq. Birozdan keyin qayta urinib ko‘ring.',sorov:'Google’dagi baza kodi hali yangilanmagan.',ism:'Familiya va ismingizni to‘liq yozing.',kop:'So‘rovlar juda ko‘p. Keyinroq urinib ko‘ring.'};
@@ -197,14 +197,15 @@ function ochil(o){
     if(o.hol==='yoq')return gate('Test faqat tasdiqlangan ishchilar uchun. Ma’lumotingizni yozib, so‘rov yuboring. Ishchilarga faqat shu yerda belgilagan kasbi bo‘yicha test ochiladi, shuning uchun kasbingizni to‘g‘ri tanlang.','f');
     if(o.hol==='kut')return gate(`${o.ism}, so‘rovingiz yuborildi. KTUX rahbariga ayting, tasdiqlagach test ochiladi.`,'r');
     return gate('Sizga test yopilgan. Savolingiz bo‘lsa, KTUX rahbariga murojaat qiling.','r')}
-  if(o.d){kesh={v:o.v,d:JSON.parse(o.d)};try{localStorage.setItem(QK,JSON.stringify(kesh))}catch(e){}}
+  const eskiKod=o.v&&!String(o.v).includes(':');if(eskiKod&&!o.ega&&!/^(em|kt)$/.test(o.lav)&&!ROLE[o.lav]){kesh=null;D=null;try{localStorage.removeItem(QK)}catch(e){}return gate('Testga kirish tartibi yangilanmoqda. Birozdan keyin qayta oching.','r')}
+  if(o.d||(eskiKod&&kesh)){kesh={v:o.v,d:o.d?JSON.parse(o.d):kesh.d};if(eskiKod&&!o.ega&&!/^(em|kt)$/.test(o.lav))kesh.d={[o.lav]:kesh.d[o.lav]};try{localStorage.setItem(QK,JSON.stringify(kesh))}catch(e){}}
   if(!o.v){if(o.ega)return adm();return gate('Savollar hali yuklanmagan. Birozdan keyin qayta oching.','r')}
   D=kesh.d;if(o.ega)S.yub=[];
   /* savollar yangilangan bo'lsa, eski raqamlar ortiqcha qolmasin */
   const bor=(r,n)=>D[r]&&n>0&&n<=D[r].length;for(const r in ROLE)S.miss[r]=S.miss[r].filter(n=>bor(r,n));
   if(S.cur&&(S.cur.v||o.v)!==o.v)S.cur=null;
   const p=(T.initDataUnsafe||{}).start_param;if(D[p])S.sel.r=p;else if(D[o.lav]&&!S.tan)S.sel.r=o.lav;if(!D[S.sel.r])S.sel.r=Object.keys(D)[0];S.tan=1;if(S.cur&&!D[S.cur.r])S.cur=null;save();
-  $('adb').hidden=!o.ega;$('adb').textContent='Kirish ruxsatlari'+(o.kut?` (${o.kut} ta yangi so‘rov)`:'');home();yubor();
+  ME.eski=eskiKod;$('adb').hidden=!o.ega;$('adb').textContent='Kirish ruxsatlari'+(o.kut?` (${o.kut} ta yangi so‘rov)`:'');home();yubor();
 }
 async function tek(){gate('Tekshirilmoqda…');try{ochil(await call({a:'tkir',v:kesh?kesh.v:''}))}catch(e){gate(e.message||e,'r')}}
 $('gr').onclick=tek;
@@ -227,7 +228,7 @@ function royxat(l){
   $('al').innerHTML=HL.map(([h,t])=>{const a=l.filter(x=>x.st===h);return a.length?`<h2>${t} (${a.length})</h2>`+a.map(x=>`<article><p><b>${esc(x.ism||x.nm||'Nomsiz')}</b><br>${x.lav?esc(ROLE[x.lav]||'')+'<br>':''}<span class="note">Telegramda: ${esc(x.nm||'nomsiz')}, ID ${esc(x.id)}</span></p>${ish(x)}<div class="row">${h==='ktux'?'':h==='ok'?bt(x,'rad','Kirishni yopish'):bt(x,'ok','Ruxsat berish','go')+(h==='kut'?bt(x,'rad','Rad etish'):bt(x,'del','Ro‘yxatdan o‘chirish'))}</div></article>`).join(''):''}).join('')||'<p>Hali hech kim so‘rov yubormagan.</p>';
 }
 async function amal(q,m){$('am').textContent=m;$('al').inert=true;try{const r=await call(q);$('am').textContent='';return r}catch(e){$('am').textContent=e.message||e}finally{$('al').inert=false}}
-async function adm(){show('adm');$('av').textContent=D?`Bazada ${Object.values(D).reduce((s,x)=>s+x.length,0)} ta savol bor.`:'Savollar hali yuklanmagan. “KTUX test savollari.json” faylini tanlang.';$('ab').hidden=!D;$('ah').focus({preventScroll:true});
+async function adm(){show('adm');$('av').textContent=(ME.eski?'DIQQAT: Google’dagi baza kodi eski. “Baza kodi.txt”ni qo‘yib, “Новая версия” qiling. Aks holda KTUX xodimlari testga kira olmaydi. ':'')+(D?`Bazada ${Object.values(D).reduce((s,x)=>s+x.length,0)} ta savol bor.`:'Savollar hali yuklanmagan. “KTUX test savollari.json” faylini tanlang.');$('ab').hidden=!D;$('ah').focus({preventScroll:true});
   const r=await amal({a:'tlist'},'Ro‘yxat olinmoqda…');if(r)royxat(r.l)}
 $('adb').onclick=adm;$('ab').onclick=()=>home();
 $('al').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const r=await amal({a:'tqar',id:b.dataset.id,st:b.dataset.s},'Saqlanmoqda…');if(r)royxat(r.l)};
