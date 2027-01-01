@@ -365,12 +365,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     $('shQF').onchange=async e=>{
       const x=e.target.files[0];e.target.value='';if(!x)return;$('shQ').disabled=true;say2("Fayl o'qilmoqda…");
       try{
-        let l,iz={};try{const J=JSON.parse(await x.text());iz=J.izoh||{};l=Object.entries(J.docs||{}).filter(([k,v])=>/^eqtypes\/[^/]+$/.test(k)&&v&&Array.isArray(v.parts)&&v.parts.length);if(!l.length)throw 0;}catch(z){say2("Bu faylda ehtiyot qism topilmadi.");return;}
-        await sync().catch(()=>{});let t=0,q=0,z=0;const w=[];
-        for(const [k,v] of l){const c=copy(mem[k])||Object.assign({},v,{parts:[],drawings:[]}),b=new Set((c.parts||[]).map(p=>p.nom)),y=v.parts.filter(p=>!b.has(p.nom)),e=iz[k]||{};let u=0;(c.parts||[]).forEach(p=>{const n=v.parts.find(x=>x.nom===p.nom);if(n&&e[p.nom]!=null&&p.izoh===e[p.nom]&&n.izoh!==p.izoh){p.izoh=n.izoh;u++;}});if(!y.length&&!u)continue;c.parts=(c.parts||[]).concat(y);t++;q+=y.length;z+=u;w.push(shPut(k,c));}
+        let l,iz={},rs=[];try{const J=JSON.parse(await x.text());rs=Object.entries(J.files||{});iz=J.izoh||{};l=Object.entries(J.docs||{}).filter(([k,v])=>/^eqtypes\/[^/]+$/.test(k)&&v&&Array.isArray(v.parts)&&v.parts.length);if(!l.length)throw 0;}catch(z){say2("Bu faylda ehtiyot qism topilmadi.");return;}
+        if(rs.length)await chz(rs);
+        await sync().catch(()=>{});let t=0,q=0,z=0,g=0;const w=[];
+        for(const [k,v] of l){const c=copy(mem[k])||Object.assign({},v,{parts:[],drawings:[]}),b=new Set((c.parts||[]).map(p=>p.nom)),y=v.parts.filter(p=>!b.has(p.nom)),e=iz[k]||{};let u=0;(c.parts||[]).forEach(p=>{const n=v.parts.find(x=>x.nom===p.nom);if(n&&e[p.nom]!=null&&p.izoh===e[p.nom]&&n.izoh!==p.izoh){p.izoh=n.izoh;u++;}});const db=new Set((c.drawings||[]).map(d=>d.id)),yd=(v.drawings||[]).filter(d=>!db.has(d.id)&&rs.some(f=>f[0]===d.id));if(!y.length&&!u&&!yd.length)continue;c.parts=(c.parts||[]).concat(y);if(yd.length)c.drawings=(c.drawings||[]).concat(yd);t++;q+=y.length;z+=u;g+=yd.length;w.push(shPut(k,c));}
         if(!t){say2("Fayldagi hamma qismlar bazada bor.");return;}
         say2(`Yozilmoqda: ${q} ta yangi qism, ${z} ta izoh…`);await Promise.all(w);fire('eqtypes');
-        say2(M.out.length?`${q} ta qism va ${z} ta izoh telefonda saqlandi, internet kelganda bazaga yuboriladi.`:`Tayyor: ${t} ta uskuna turida ${q} ta qism qo'shildi, ${z} ta qismning joyi yozildi.`);
+        say2(M.out.length?`${q} ta qism va ${z} ta izoh telefonda saqlandi, internet kelganda bazaga yuboriladi.`:`Tayyor: ${t} ta uskuna turida ${q} ta qism qo'shildi, ${z} ta qismning joyi yozildi${g?`, ${g} ta chizma qo'shildi`:''}.`);
       }catch(z){say2(z&&z.code==='ziddiyat'?"Shu payt boshqa xodim ro'yxatni o'zgartirdi. Qayta bosing, qolgani qo'shiladi.":"Qo'shib bo'lmadi. Internetni tekshirib, qayta bosing.");}finally{$('shQ').disabled=false;}
     };
     /* chizmalar: har fayl alohida yuboriladi, uzilsa qayta bosilganda yuklangani o'tkazib yuboriladi */
@@ -378,12 +379,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       const x=e.target.files[0];e.target.value='';if(!x)return;$('shC').disabled=true;say2("Fayl o'qilmoqda…");
       try{
         let l;try{l=Object.entries(JSON.parse(await x.text()).files||{});if(!l.length)throw 0;}catch(z){say2("Bu faylda chizma topilmadi.");return;}
+        await chz(l);
+        fire('eqtypes');say2(`Tayyor: ${l.length} ta chizma sahifasi umumiy bazada.`);
+      }catch(z){xt(z);}finally{$('shC').disabled=false;}
+    };
+    const chz=async l=>{
         let bor={};try{bor=JSON.parse(localStorage.getItem('ktux_chz')||'{}');}catch(z){}
         let i=0;for(const [k,v] of l){i++;if(bor[k])continue;say2(`Chizmalar yuklanmoqda: ${i}/${l.length}. Ilovani yopmang.`);
           for(let n=0;;n++){try{await call({a:'fput',id:k,t:(v.match(/^data:([^;]+)/)||[])[1],b:v.slice(v.indexOf(',')+1)});break;}catch(z){if(n>1||(z&&z.srv&&z.srv!=='xato'))throw z;await new Promise(o=>setTimeout(o,2000));}}
           const b=unb(v);await tx(['files'],t=>t.objectStore('files').put(b,k));if(!urls[k])urls[k]=URL.createObjectURL(b);bor[k]=1;try{localStorage.setItem('ktux_chz',JSON.stringify(bor));}catch(z){}}
-        fire('eqtypes');say2(`Tayyor: ${l.length} ta chizma sahifasi umumiy bazada.`);
-      }catch(z){xt(z);}finally{$('shC').disabled=false;}
     };
     $('lkOut').onclick=()=>exportAll().then(()=>say2("Nusxa brauzerda ochiladi. Unda chizmalar rasmi yo'q."),()=>say2("Nusxa olib bo'lmadi."));
     korsat();open.then(korsat,()=>{holat="Telefon ma'lumot saqlashga ruxsat bermadi.";korsat();});
