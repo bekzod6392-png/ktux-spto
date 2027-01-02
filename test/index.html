@@ -24,7 +24,7 @@ button:focus-visible,input:focus-visible+span,h2:focus-visible{outline:3px solid
 .op label{position:relative;display:block}.op input{position:absolute;opacity:0}
 .op span{display:block;height:100%;border:2px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;font-weight:700;line-height:1.3}
 .op small{display:block;font-weight:400;font-size:14px;color:var(--mut);margin-top:3px}
-.op .gr{grid-column:1/-1;margin:8px 0 0;font-weight:700;color:var(--mut)}.op input:checked+span{background:var(--sel);border-color:var(--y);box-shadow:0 0 0 1px var(--y)}
+details{margin:8px 0}summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}details .gr{margin:10px 0 4px;font-weight:700;color:var(--mut)}.sr{margin-bottom:6px}.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px;flex:none;margin:0}.op .gr{grid-column:1/-1;margin:8px 0 0;font-weight:700;color:var(--mut)}.op input:checked+span{background:var(--sel);border-color:var(--y);box-shadow:0 0 0 1px var(--y)}
 #acts{margin:26px 0 12px;display:grid;gap:10px}
 #msg,.note{color:var(--mut);font-size:15px}
 </style>
@@ -60,7 +60,7 @@ button:focus-visible,input:focus-visible+span,h2:focus-visible{outline:3px solid
 <fieldset id="fdq"><legend>Daraja</legend><div class="op d" id="fd"></div></fieldset>
 <fieldset><legend>Savollar soni</legend><div class="op d" id="fn"></div></fieldset>
 <fieldset><legend>Rejim</legend><div class="op m" id="fm"></div></fieldset>
-<div id="acts"><button class="go" id="start">Testni boshlash</button><button type="button" id="cont" hidden></button><button type="button" id="mist" hidden></button><button type="button" id="adb" hidden></button></div>
+<details id="qs" hidden><summary>Qo‘shimcha test so‘rash</summary><p class="note" id="qz" role="status"></p><div id="ql"></div><button type="button" id="qy">So‘rov yuborish</button></details><div id="acts"><button class="go" id="start">Testni boshlash</button><button type="button" id="cont" hidden></button><button type="button" id="mist" hidden></button><button type="button" id="adb" hidden></button></div>
 <p class="note">Qaysi testni yechganingiz va natijangiz KTUX rahbariga ko‘rinadi. Xatolaringiz ro‘yxati faqat shu qurilmada saqlanadi.</p>
 </form></main>
 <style>
@@ -169,7 +169,7 @@ function finish(){
   show('res');$('pct').focus({preventScroll:true});
 }
 const repeat=ids=>{begin(mix(ids),'mashq');S.cur.rep=1;save()};
-$('f').addEventListener('change',e=>{const t=e.target;S.sel[t.name]=t.name==='d'?+t.value:t.value;save();const y=scrollY,id=t.id;home();scrollTo(0,y);$(id).focus({preventScroll:true})});
+$('f').addEventListener('change',e=>{const t=e.target;if(!t.name)return;S.sel[t.name]=t.name==='d'?+t.value:t.value;save();const y=scrollY,id=t.id;home();scrollTo(0,y);$(id).focus({preventScroll:true})});
 $('f').addEventListener('submit',e=>{e.preventDefault();begin(pick());S.cur.k=Date.now();yoz(S.cur,null)});
 $('cont').onclick=()=>draw(1);$('mist').onclick=()=>repeat(missOf());
 $('ops').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)choose(+b.dataset.o)};
@@ -194,7 +194,7 @@ function gate(m,k){$('gt').textContent=m;$('gf').hidden=k!=='f';$('gr').hidden=k
 function ochil(o){
   ME=o;
   if(o.hol!=='ok'){kesh=null;try{localStorage.removeItem(QK)}catch(e){}D=null;
-    if(o.hol==='yoq')return gate('Test faqat tasdiqlangan ishchilar uchun. Ma’lumotingizni yozib, so‘rov yuboring. Ishchilarga faqat shu yerda belgilagan kasbi bo‘yicha test ochiladi, shuning uchun kasbingizni to‘g‘ri tanlang.','f');
+    if(o.hol==='yoq')return gate('Test faqat tasdiqlangan ishchilar uchun. Ma’lumotingizni yozib, so‘rov yuboring. Faqat shu yerda belgilagan kasb yoki lavozimingiz bo‘yicha test ochiladi, shuning uchun uni to‘g‘ri tanlang.','f');
     if(o.hol==='kut')return gate(`${o.ism}, so‘rovingiz yuborildi. KTUX rahbariga ayting, tasdiqlagach test ochiladi.`,'r');
     return gate('Sizga test yopilgan. Savolingiz bo‘lsa, KTUX rahbariga murojaat qiling.','r')}
   const eskiKod=o.v&&!String(o.v).includes(':');if(eskiKod&&!o.ega&&!/^(em|kt)$/.test(o.lav)&&!ROLE[o.lav]){kesh=null;D=null;try{localStorage.removeItem(QK)}catch(e){}return gate('Testga kirish tartibi yangilanmoqda. Birozdan keyin qayta oching.','r')}
@@ -205,8 +205,15 @@ function ochil(o){
   const bor=(r,n)=>D[r]&&n>0&&n<=D[r].length;for(const r in ROLE)S.miss[r]=S.miss[r].filter(n=>bor(r,n));
   if(S.cur&&(S.cur.v||o.v)!==o.v)S.cur=null;
   const p=(T.initDataUnsafe||{}).start_param;if(D[p])S.sel.r=p;else if(D[o.lav]&&!S.tan)S.sel.r=o.lav;if(!D[S.sel.r])S.sel.r=Object.keys(D)[0];S.tan=1;if(S.cur&&!D[S.cur.r])S.cur=null;save();
-  ME.eski=eskiKod;$('adb').hidden=!o.ega;$('adb').textContent='Kirish ruxsatlari'+(o.kut?` (${o.kut} ta yangi so‘rov)`:'');home();yubor();
+  ME.eski=eskiKod;qosh();$('adb').hidden=!o.ega;$('adb').textContent='Kirish ruxsatlari'+(o.kut?` (${o.kut} ta yangi so‘rov)`:'');home();yubor();
 }
+function qosh(){
+  const q=Object.keys(ROLE).filter(k=>!D[k]),s=ME.sur||[];$('qs').hidden=!ME.sr||!q.length;if($('qs').hidden)return;
+  $('qz').textContent=s.length?`So‘rov yuborilgan: ${s.map(k=>ROLE[k]).join(', ')}. KTUX ilovasi egasi tasdiqlagach ochiladi.`:ME.srad?'Oldingi so‘rovingiz rad etildi.':'Kerakli testlarni belgilang. Ilova egasi tasdiqlagach ochiladi.';
+  $('ql').innerHTML=q.map(k=>`<label class=ck><input type=checkbox value="${k}"${s.includes(k)?' checked':''}>${ROLE[k]}</label>`).join('');$('qy').textContent=s.length?'So‘rovni yangilash':'So‘rov yuborish';
+}
+$('qy').onclick=async()=>{const l=[...$('ql').querySelectorAll('input:checked')].map(x=>x.value);if(!l.length&&!(ME.sur||[]).length){$('qz').textContent='Avval kamida bitta testni belgilang.';return}
+  $('qy').disabled=true;$('qz').textContent='Yuborilmoqda…';try{const r=await call({a:'tqosh',sur:l});ME.sur=r.sur;ME.srad=0;qosh();if(!l.length)$('qz').textContent='So‘rov bekor qilindi.'}catch(e){$('qz').textContent=e.message||e}$('qy').disabled=false};
 async function tek(){gate('Tekshirilmoqda…');try{ochil(await call({a:'tkir',v:kesh?kesh.v:''}))}catch(e){gate(e.message||e,'r')}}
 $('gr').onclick=tek;
 $('gl').innerHTML=GUR.map(([t,a])=>`<optgroup label="${t}">`+a.split(' ').map(k=>`<option value="${k}">${ROLE[k]}</option>`).join('')+'</optgroup>').join('');{const p=T&&(T.initDataUnsafe||{}).start_param;if(ROLE[p])$('gl').value=p}
@@ -222,16 +229,21 @@ async function yubor(){
 /* egasi oynasi */
 const HL=[['kut','Yangi so‘rovlar'],['ok','Ruxsat berilgan'],['ktux','KTUX ilovasidagi xodimlar'],['rad','Yopilgan']];
 function royxat(l){
-  ME.kut=l.filter(x=>x.st==='kut').length;$('adb').textContent='Kirish ruxsatlari'+(ME.kut?` (${ME.kut} ta yangi so‘rov)`:'');
+  ME.kut=l.filter(x=>x.st==='kut'||(x.sur||[]).length).length;$('adb').textContent='Kirish ruxsatlari'+(ME.kut?` (${ME.kut} ta yangi so‘rov)`:'');
   const ish=x=>(x.y||[]).length?`<p>Tanlagan testlari:</p><ul>`+x.y.map(e=>`<li>${esc(ROLE[e.r]||'')}${DZ(e.r)?'':', '+LV[e.l].toLowerCase()}, ${e.m?'imtihon':'mashq'}: ${e.o==null?`${e.n} ta savol, tugatmagan`:`${e.n} tadan ${e.o} tasi to‘g‘ri (${Math.round(100*e.o/e.n)}%)`}<br><span class="note">${new Date(e.t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span></li>`).join('')+'</ul>':x.st==='kut'?'':'<p class="note">Hali test tanlamagan.</p>';
   const bt=(x,s,t,c)=>`<button data-id="${esc(x.id)}" data-s="${s}" class="${c||''}">${t}</button>`;
-  $('al').innerHTML=HL.map(([h,t])=>{const a=l.filter(x=>x.st===h);return a.length?`<h2>${t} (${a.length})</h2>`+a.map(x=>`<article><p><b>${esc(x.ism||x.nm||'Nomsiz')}</b><br>${x.lav?esc(ROLE[x.lav]||'')+'<br>':''}<span class="note">Telegramda: ${esc(x.nm||'nomsiz')}, ID ${esc(x.id)}</span></p>${ish(x)}<div class="row">${h==='ktux'?'':h==='ok'?bt(x,'rad','Kirishni yopish'):bt(x,'ok','Ruxsat berish','go')+(h==='kut'?bt(x,'rad','Rad etish'):bt(x,'del','Ro‘yxatdan o‘chirish'))}</div></article>`).join(''):''}).join('')||'<p>Hali hech kim so‘rov yubormagan.</p>';
+  const och=x=>x.q==null||!/^(ok|ktux)$/.test(x.st)?'':`<p>Ochiq testlar: ${x.q==='*'?'hammasi':x.q.split(',').map(k=>esc(ROLE[k]||'')).join(', ')||'yo‘q, test uchun ro‘yxatdan o‘tishi kerak'}</p>${x.q===''?'':`${(x.sur||[]).length?`<p class=sr><b>Qo‘shimcha so‘radi:</b> ${x.sur.map(k=>esc(ROLE[k]||'')).join(', ')}</p><div class=row><button data-j=1 data-id="${esc(x.id)}" class=go>Ochib berish</button><button data-j=0 data-id="${esc(x.id)}">Rad etish</button></div>`:''}<details><summary>Testlarni tanlash</summary>${GUR.map(([t,a])=>`<p class=gr>${t}</p>`+a.split(' ').map(k=>`<label class=ck><input type=checkbox value="${k}"${x.q==='*'||x.q.split(',').includes(k)?' checked':''}>${ROLE[k]}</label>`).join('')).join('')}<div class="row"><button data-o="1" data-id="${esc(x.id)}" class="go">Saqlash</button>${x.och?`<button data-o="0" data-id="${esc(x.id)}">Odatdagi holatga qaytarish</button>`:''}</div></details>`}`;
+  $('al').innerHTML=HL.map(([h,t])=>{const a=l.filter(x=>x.st===h).sort((a,b)=>!!(b.sur||[]).length-!!(a.sur||[]).length);return a.length?`<h2>${t} (${a.length})</h2>`+a.map(x=>`<article><p><b>${esc(x.ism||x.nm||'Nomsiz')}</b><br>${x.lav?esc(ROLE[x.lav]||'')+'<br>':''}<span class="note">Telegramda: ${esc(x.nm||'nomsiz')}, ID ${esc(x.id)}</span></p>${och(x)}${ish(x)}<div class="row">${h==='ktux'?'':h==='ok'?bt(x,'rad','Kirishni yopish'):bt(x,'ok','Ruxsat berish','go')+(h==='kut'?bt(x,'rad','Rad etish'):bt(x,'del','Ro‘yxatdan o‘chirish'))}</div></article>`).join(''):''}).join('')||'<p>Hali hech kim so‘rov yubormagan.</p>';
 }
 async function amal(q,m){$('am').textContent=m;$('al').inert=true;try{const r=await call(q);$('am').textContent='';return r}catch(e){$('am').textContent=e.message||e}finally{$('al').inert=false}}
 async function adm(){show('adm');$('av').textContent=(ME.eski?'DIQQAT: Google’dagi baza kodi eski. “Baza kodi.txt”ni qo‘yib, “Новая версия” qiling. Aks holda KTUX xodimlari testga kira olmaydi. ':'')+(D?`Bazada ${Object.values(D).reduce((s,x)=>s+x.length,0)} ta savol bor.`:'Savollar hali yuklanmagan. “KTUX test savollari.json” faylini tanlang.');$('ab').hidden=!D;$('ah').focus({preventScroll:true});
   const r=await amal({a:'tlist'},'Ro‘yxat olinmoqda…');if(r)royxat(r.l)}
 $('adb').onclick=adm;$('ab').onclick=()=>home();
-$('al').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const r=await amal({a:'tqar',id:b.dataset.id,st:b.dataset.s},'Saqlanmoqda…');if(r)royxat(r.l)};
+$('al').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.j){const r=await amal({a:'tjav',id:b.dataset.id,ok:+b.dataset.j},'Saqlanmoqda…');if(r)royxat(r.l);return}
+  if(b.dataset.o){const l=b.dataset.o==='1'?[...b.closest('details').querySelectorAll('input:checked')].map(x=>x.value):[];if(b.dataset.o==='1'&&!l.length){$('am').textContent='Kamida bitta test belgilang. Hammasini yopish uchun “Kirishni yopish”ni bosing.';scrollTo(0,0);return}
+    const r=await amal({a:'toch',id:b.dataset.id,och:l},'Saqlanmoqda…');if(r){royxat(r.l);$('am').textContent='Saqlandi. Odam testni qayta ochganda kuchga kiradi.'}scrollTo(0,0);return}
+  const r=await amal({a:'tqar',id:b.dataset.id,st:b.dataset.s},'Saqlanmoqda…');if(r)royxat(r.l)};
 $('af').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;
   try{d=await f.text();const o=JSON.parse(d);if(!Object.keys(ROLE).every(k=>o[k].length))throw 0}catch(x){$('am').textContent='Bu fayl to‘g‘ri kelmadi. “KTUX test savollari.json” faylini tanlang.';scrollTo(0,0);return}
   scrollTo(0,0);const r=await amal({a:'tyuk',d},'Savollar yuklanmoqda…');if(r){await tek();if(D){await adm();$('am').textContent=`${r.n} ta savol yuklandi.`}}};
